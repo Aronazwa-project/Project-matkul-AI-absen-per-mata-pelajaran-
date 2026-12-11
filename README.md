@@ -1,5 +1,5 @@
 Login Admin : 
-username : nazwa
+username : nazwa, 
 password : wawa1313
 
 ## Instalasi dan Menjalankan Aplikasi
