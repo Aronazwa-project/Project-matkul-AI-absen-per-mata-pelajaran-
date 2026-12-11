@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Kelas - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            color: #294d6b;
+            margin-bottom: 5px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #294d6b;
+            margin-bottom: 18px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 500px;
+        }
+
+        .form-group label {
+            color: #405b75;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 15px;
+            border: 1px solid #d4e0eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input:focus {
+            border-color: #70bce8;
+        }
+
+        .btn-submit {
+            background: #5ba9dc;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 12px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-submit:hover {
+            background: #398fc8;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #e7f4fc;
+            color: #39799f;
+            padding: 16px;
+            text-align: left;
+        }
+
+        td {
+            padding: 17px 16px;
+            border-bottom: 1px solid #e5edf4;
+            color: #405b75;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .alert-success {
+            background: #e0f5e9;
+            color: #187746;
+        }
+
+        .alert-error {
+            background: #ffe6e6;
+            color: #b42318;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-edit {
+            background: #e1f2fc;
+            color: #287eae;
+        }
+
+        .btn-edit:hover {
+            background: #cce9fa;
+        }
+
+        .btn-delete {
+            background: #ffe5e5;
+            color: #c62828;
+        }
+
+        .btn-delete:hover {
+            background: #ffd1d1;
+        }
+
+        footer {
+            margin-top: 35px;
+            color: #8294a5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Data Kelas</h1>
+                <p>Kelola kelas SMA X</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- NOTIFIKASI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- FORM TAMBAH KELAS -->
+        <section class="section">
+
+            <h2>Tambah Kelas Baru</h2>
+
+            <div class="content-card">
+
+                <form action="{{ url_for('admin_kelas') }}"
+                      method="POST">
+
+                    <div class="form-group">
+
+                        <label>Nama Kelas</label>
+
+                        <input
+                            type="text"
+                            name="nama_kelas"
+                            placeholder="Contoh: X-A"
+                            required>
+
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        + Tambahkan Kelas
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- DAFTAR KELAS -->
+        <section class="section">
+
+            <h2>Daftar Kelas</h2>
+
+            <div class="content-card">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Nama Kelas</th>
+                                <th>Jumlah Siswa</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for kelas in daftar_kelas %}
+
+                            <tr>
+                                <td>{{ loop.index }}</td>
+
+                                <td>{{ kelas.nama_kelas }}</td>
+
+                                <td>{{ kelas.siswa|length }}</td>
+
+                                <td>
+                                    <div class="action-buttons">
+
+                                        <a
+                                            href="{{ url_for('edit_kelas', kelas_id=kelas.id) }}"
+                                            class="btn-edit">
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('hapus_kelas', kelas_id=kelas.id) }}"
+                                            onsubmit="return confirm('Yakin ingin menghapus kelas {{ kelas.nama_kelas }}?');">
+
+                                            <button
+                                                type="submit"
+                                                class="btn-delete">
+                                                Hapus
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="4" style="text-align:center;">
+                                    Belum ada kelas.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>

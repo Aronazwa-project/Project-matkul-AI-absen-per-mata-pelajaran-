@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Laporan Kelas - SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .report-content {
+            padding-bottom: 35px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #3985b4;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .back-link svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .class-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 23px;
+            flex-wrap: wrap;
+        }
+
+        .class-heading h2 {
+            color: #344054;
+            font-size: 25px;
+            margin: 0 0 7px;
+        }
+
+        .class-heading p {
+            color: #8492a0;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .date-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e8f4fc;
+            color: #2879aa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .date-label svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .report-box {
+            background: white;
+            border: 1px solid #e7edf3;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(30, 55, 80, .04);
+        }
+
+        .report-tabs {
+            display: flex;
+            gap: 25px;
+            border-bottom: 1px solid #e9eef3;
+            margin-bottom: 22px;
+        }
+
+        .report-tab {
+            border: none;
+            background: transparent;
+            padding: 12px 3px;
+            margin-bottom: -1px;
+            color: #8492a0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .report-tab.active {
+            color: #3282b2;
+            border-bottom-color: #70b9df;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            margin: 0 0 17px;
+            color: #344054;
+            font-size: 16px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .report-table th {
+            background: #f5f8fb;
+            color: #687789;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            padding: 14px 12px;
+            white-space: nowrap;
+        }
+
+        .report-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f3;
+            color: #475467;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .subject-name {
+            color: #344054 !important;
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status.hadir {
+            background: #e8f6ed;
+            color: #369768;
+        }
+
+        .status.belum {
+            background: #fff3e4;
+            color: #c9852e;
+        }
+
+        .status.tidak {
+            background: #fdeeee;
+            color: #d15b5b;
+        }
+
+        .detail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #e8f4fc;
+            color: #2879aa;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .detail-btn:hover {
+            background: #d7ebf8;
+        }
+
+        .detail-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #8995a3;
+            font-size: 13px;
+        }
+
+        .empty-state svg {
+            width: 35px;
+            height: 35px;
+            color: #a7bdce;
+            margin-bottom: 10px;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #344054 !important;
+        }
+
+        .time-value {
+            color: #526171;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 650px) {
+            .report-box {
+                padding: 15px;
+            }
+
+            .report-tabs {
+                gap: 17px;
+            }
+
+            .class-heading h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content report-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Detail Laporan</h1>
+                <p>Rincian kehadiran siswa berdasarkan kelas</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <a href="{{ url_for('admin_laporan', tanggal=tanggal_aktif) }}"
+           class="back-link">
+            <i data-lucide="arrow-left"></i>
+            Kembali ke Laporan
+        </a>
+
+        <!-- IDENTITAS KELAS -->
+        <section class="class-heading">
+
+            <div>
+                <h2>{{ kelas.nama_kelas }}</h2>
+                <p>Detail rekapitulasi absensi siswa</p>
+            </div>
+
+            <div class="date-label">
+                <i data-lucide="calendar-days"></i>
+                {{ tanggal_aktif.strftime('%d-%m-%Y') }}
+            </div>
+
+        </section>
+
+
+        <section class="report-box">
+
+            <!-- TAB NAVIGATION -->
+            <div class="report-tabs">
+
+                <button class="report-tab active"
+                        type="button"
+                        data-tab="mapel">
+                    Per Mata Pelajaran
+                </button>
+
+                <button class="report-tab"
+                        type="button"
+                        data-tab="siswa">
+                    Detail Siswa
+                </button>
+
+            </div>
+
+
+            <!-- TAB 1: PER MATA PELAJARAN -->
+            <div class="tab-content active" id="tab-mapel">
+
+                <h3 class="section-title">
+                    Rekap Kehadiran Per Mata Pelajaran
+                </h3>
+
+                <div class="table-wrap">
+
+                    <table class="report-table">
+
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Mata Pelajaran</th>
+                                <th>Guru</th>
+                                <th>Jam Pelajaran</th>
+                                <th>Hadir</th>
+                                <th>Belum Lengkap</th>
+                                <th>Tidak Hadir</th>
+                                <th>Persentase</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in rekap_mapel %}
+
+                            <tr>
+                                <td>{{ loop.index }}</td>
+
+                                <td class="subject-name">
+                                    {{ item.mata_pelajaran }}
+                                </td>
+
+                                <td>{{ item.nama_guru }}</td>
+
+                                <td>
+                                    {% if item.jam_mulai and item.jam_selesai %}
+                                        {{ (item.jam_mulai|string) [:5] }}
+                                        -
+                                        {{ (item.jam_selesai|string) [:5] }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="status hadir">
+                                        {{ item.hadir }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status belum">
+                                        {{ item.belum_lengkap }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status tidak">
+                                        {{ item.tidak_hadir }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <strong>{{ item.persentase }}%</strong>
+                                </td>
+
+                                <td>
+                                    <a class="detail-btn"
+                                       href="{{ url_for('admin_detail_laporan', sesi_id=item.sesi.id) }}">
+                                        Lihat
+                                        <i data-lucide="arrow-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="9">
+                                    <div class="empty-state">
+                                        <i data-lucide="calendar-x"></i>
+                                        <p>
+                                            Belum ada sesi pelajaran
+                                            untuk kelas ini pada tanggal tersebut.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- TAB 2: DETAIL SISWA -->
+            <div class="tab-content" id="tab-siswa">
+
+                <h3 class="section-title">
+                    Detail Kehadiran Siswa
+                </h3>
+
+                <div class="table-wrap">
+
+                    <table class="report-table">
+
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>NIS</th>
+                                <th>Nama Siswa</th>
+                                <th>Mata Pelajaran</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% set nomor = namespace(value=0) %}
+
+                            {% for sesi in daftar_sesi %}
+
+                                {% for siswa in daftar_siswa %}
+
+                                    {% set nomor.value = nomor.value + 1 %}
+
+                                    {% set absensi = absensi_per_sesi.get(sesi.id, {}).get(siswa.id) %}
+
+                                    <tr>
+                                        <td>{{ nomor.value }}</td>
+
+                                        <td>{{ siswa.nis }}</td>
+
+                                        <td class="student-name">
+                                            {{ siswa.nama }}
+                                        </td>
+
+                                        <td>
+                                            {{ sesi.mata_pelajaran or '-' }}
+                                        </td>
+
+                                        <td class="time-value">
+                                            {% if absensi and absensi.waktu_masuk %}
+                                                {{ absensi.waktu_masuk.strftime('%H:%M:%S') }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+
+                                        <td class="time-value">
+                                            {% if absensi and absensi.waktu_keluar %}
+                                                {{ absensi.waktu_keluar.strftime('%H:%M:%S') }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if absensi and absensi.waktu_masuk and absensi.waktu_keluar %}
+
+                                                <span class="status hadir">
+                                                    Hadir
+                                                </span>
+
+                                            {% elif absensi and absensi.waktu_masuk %}
+
+                                                <span class="status belum">
+                                                    Belum Lengkap
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="status tidak">
+                                                    Tidak Hadir
+                                                </span>
+
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <i data-lucide="users"></i>
+                                            <p>Belum ada data sesi untuk ditampilkan.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script>
+    lucide.createIcons();
+
+    const tabButtons = document.querySelectorAll(".report-tab");
+    const tabContents = document.querySelectorAll(".tab-content");
+
+    tabButtons.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const target = this.dataset.tab;
+
+            tabButtons.forEach(tab => {
+                tab.classList.remove("active");
+            });
+
+            tabContents.forEach(content => {
+                content.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            document.getElementById("tab-" + target)
+                .classList.add("active");
+
+            lucide.createIcons();
+        });
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,478 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<script src="https://unpkg.com/lucide@latest"></script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Guru - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            color: #294d6b;
+            margin-bottom: 7px;
+        }
+
+        .welcome {
+            color: #71869a;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #294d6b;
+            margin-bottom: 18px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #8295a7;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            color: #347eae;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .date-label {
+            display: inline-block;
+            background: #e4f3fc;
+            color: #347eae;
+            padding: 9px 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background: #e7f4fc;
+            color: #39799f;
+            padding: 16px;
+            text-align: left;
+        }
+
+        td {
+            padding: 17px 16px;
+            border-bottom: 1px solid #e5edf4;
+            color: #405b75;
+        }
+
+        .time-badge {
+            background: #e2f5ed;
+            color: #198754;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #8295a7;
+        }
+
+        .empty-state h3 {
+            color: #55738c;
+            margin-bottom: 10px;
+        }
+
+        .info-card {
+            background: #e8f4fc;
+            padding: 20px;
+            border-radius: 13px;
+            color: #39799f;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 800px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+
+
+/* INFORMASI DAN BANTUAN */
+.help-card {
+    background: #102B50;
+    border: 1px solid #24466D;
+    border-radius: 16px;
+    padding: 25px;
+    color: #FFFFFF;
+    box-shadow: 0 6px 20px rgba(16, 43, 80, 0.12);
+}
+
+/* HEADER */
+.help-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.help-title-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: rgba(120, 191, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.help-title-icon i {
+    width: 22px;
+    height: 22px;
+    color: #78BFFF;
+}
+
+.help-title h3 {
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* DESKRIPSI */
+.help-description {
+    color: #D1DFEF;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0 0 20px;
+}
+
+/* KONTAK ADMIN */
+.help-contact {
+    border-top: 1px solid #365475;
+    padding-top: 17px;
+}
+
+.help-contact strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* NOMOR WHATSAPP */
+.admin-number {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 7px;
+}
+
+.admin-number span {
+    color: #D1DFEF;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+}
+
+/* IKON WHATSAPP */
+.admin-number a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #25D366;
+    transition: 0.2s ease;
+}
+
+.admin-number a:hover {
+    transform: scale(1.15);
+}
+
+.admin-number a i {
+    width: 18px;
+    height: 18px;
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+
+            <p style="padding: 15px 20px; color: #8a9aaa;">
+                MENU GURU
+            </p>
+
+            <a href="/guru/dashboard" class="menu-item active">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            <a href="/guru/jadwal" class="menu-item">
+                ◷ &nbsp; Jadwal Mengajar
+            </a>
+
+            <a href="/guru/absensi" class="menu-item">
+                ♙ &nbsp; Absensi Siswa
+            </a>
+
+            <a href="/guru/laporan" class="menu-item">
+                ▧ &nbsp; Laporan Absensi
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                Keluar
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard Guru</h1>
+
+                <p class="welcome">
+                    Selamat datang,
+                    <strong>{{ current_user.nama }}</strong>!
+                    Semangat mengajar hari ini.
+                </p>
+            </div>
+
+        </header>
+
+
+        <!-- RINGKASAN -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Jadwal Mengajar Hari Ini</p>
+                <h2>{{ total_jadwal }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Kelas yang Diajar Hari Ini</p>
+                <h2>{{ total_kelas }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Hari Ini</p>
+                <h2 style="font-size:23px;">
+                    {{ hari_ini }}
+                </h2>
+            </div>
+
+        </section>
+
+
+        <!-- JADWAL HARI INI -->
+        <section class="section">
+
+            <h2>Jadwal Mengajar Hari Ini</h2>
+
+            <div class="content-card">
+
+                <div class="date-label">
+                    Jadwal Hari {{ hari_ini }}
+                </div>
+
+                {% if jadwal_hari_ini %}
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Kelas</th>
+                                    <th>Mata Pelajaran</th>
+                                    <th>Jam Mulai</th>
+                                    <th>Jam Selesai</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for jadwal in jadwal_hari_ini %}
+
+                                <tr>
+
+                                    <td>{{ loop.index }}</td>
+
+                                    <td>
+                                        {{ kelas_by_id[jadwal.kelas_id] }}
+                                    </td>
+
+                                    <td>
+                                        {{ jadwal.mata_pelajaran }}
+                                    </td>
+
+                                    <td>
+                                        {{ jadwal.jam_mulai }}
+                                    </td>
+
+                                    <td>
+                                        {{ jadwal.jam_selesai }}
+                                    </td>
+
+                                    <td>
+                                        <span class="time-badge">
+                                            Terjadwal
+                                        </span>
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <h3>Belum Ada Jadwal Mengajar</h3>
+
+                        <p>
+                            Belum ada jadwal pelajaran yang
+                            ditugaskan kepada kamu untuk hari ini.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- INFORMASI -->
+        <section class="section">
+
+            <h2>Informasi Sistem</h2>
+
+            
+
+<div class="help-card">
+
+    <!-- JUDUL INFORMASI -->
+    <div class="help-title">
+        <div class="help-title-icon">
+            <i data-lucide="headset"></i>
+        </div>
+
+        <h3>Informasi dan Bantuan</h3>
+    </div>
+
+    <!-- KALIMAT INFORMASI -->
+    <p class="help-description">
+        Apabila Bapak/Ibu Guru mengalami kendala dalam
+        penggunaan sistem, membutuhkan perubahan jadwal
+        pelajaran, atau menemukan ketidaksesuaian data,
+        silakan menghubungi Admin untuk mendapatkan
+        bantuan dan tindak lanjut.
+    </p>
+
+    <!-- KONTAK ADMIN -->
+    <div class="help-contact">
+
+        <strong>Admin SMA X</strong>
+
+        <div class="admin-number">
+            <span>0822 3548 9076</span>
+
+            <a href="https://wa.me/6282235489076"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="Hubungi Admin melalui WhatsApp">
+
+                <i data-lucide="message-circle"></i>
+
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+        </section>
+
+    </main>
+
+</div>
+<script>
+    lucide.createIcons();
+</script>
+</body>
+</html>

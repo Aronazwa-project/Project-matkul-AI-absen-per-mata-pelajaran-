@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Data Guru - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            color: #294d6b;
+            margin-bottom: 5px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            max-width: 750px;
+            box-sizing: border-box;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            color: #405b75;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 15px;
+            border: 1px solid #d4e0eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #70bce8;
+        }
+
+        .password-note {
+            color: #7892a8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .alert-success {
+            background: #e0f5e9;
+            color: #187746;
+        }
+
+        .alert-error {
+            background: #ffe6e6;
+            color: #b42318;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            background: #5ba9dc;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #398fc8;
+        }
+
+        .btn-cancel {
+            background: #e8eef4;
+            color: #405b75;
+        }
+
+        .btn-cancel:hover {
+            background: #d8e3ed;
+        }
+
+        @media (max-width: 700px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Edit Data Guru</h1>
+                <p>Perbarui informasi akun guru SMA X</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="content-card">
+
+            <form method="POST"
+                  action="{{ url_for('edit_guru', guru_id=guru.id) }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Nama Guru</label>
+                        <input
+                            type="text"
+                            name="nama"
+                            value="{{ guru.nama }}"
+                            placeholder="Masukkan nama guru"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input
+                            type="text"
+                            name="username"
+                            value="{{ guru.username }}"
+                            placeholder="Masukkan username"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password Baru</label>
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Kosongkan jika tidak diganti">
+                        <span class="password-note">
+                            Password lama tetap digunakan jika kolom ini kosong.
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-submit">
+                        Simpan Perubahan
+                    </button>
+
+                    <a href="{{ url_for('admin_guru') }}"
+                       class="btn-cancel">
+                        Kembali
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

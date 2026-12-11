@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Wajah - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .camera-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 4 / 3;
+            background: #171717;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #camera, #ai-frame {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+        }
+
+        #camera {
+            opacity: 0;
+        }
+
+        #ai-frame {
+            display: none;
+        }
+
+        .ai-panel {
+            max-width: 600px;
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #f1f7ff;
+            color: #234;
+        }
+
+        .ai-status {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .ai-detail {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .camera-buttons {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .camera-buttons button {
+            margin-top: 0 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+            <a href="/admin/dashboard" class="menu-item">Dashboard</a>
+            <a href="/admin/siswa" class="menu-item active">Data Siswa</a>
+            <a href="/admin/kelas" class="menu-item">Data Kelas</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                Keluar
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Pendaftaran Wajah Siswa</h1>
+                <p>Registrasi wajah untuk sistem Absensi AI SMA X</p>
+            </div>
+        </header>
+
+        <section class="section">
+            <div class="stat-card">
+                <h2>Informasi Siswa</h2>
+                <p><strong>NIS:</strong> {{ siswa.nis }}</p>
+                <p><strong>Nama:</strong> {{ siswa.nama }}</p>
+                <p><strong>Kelas:</strong> {{ siswa.kelas.nama_kelas }}</p>
+            </div>
+        </section>
+
+        <section class="section">
+
+            <h2>Scan Wajah Siswa</h2>
+
+            <div class="stat-card">
+
+                <p style="margin-bottom:15px;">
+                    Aktifkan kamera, posisikan wajah di depan kamera,
+                    lalu ambil 3 foto wajah dengan jelas.
+                </p>
+
+                <div class="camera-wrapper">
+
+                    <video
+                        id="camera"
+                        autoplay
+                        playsinline
+                        muted>
+                    </video>
+
+                    <img id="ai-frame" alt="Tampilan sensor AI">
+                </div>
+
+                <canvas id="snapshot" style="display:none;"></canvas>
+                <canvas id="ai-canvas" style="display:none;"></canvas>
+
+                <div class="ai-panel">
+
+                    <div id="ai-status" class="ai-status">
+                        Sensor AI belum aktif.
+                    </div>
+
+                    <div id="ai-detail" class="ai-detail">
+                        Aktifkan kamera untuk memulai deteksi wajah.
+                    </div>
+
+                </div>
+
+                <p id="camera-status" style="margin:15px 0;">
+                    Kamera belum dinyalakan.
+                </p>
+
+                <p id="sample-count" style="font-weight:bold;">
+                    Sampel terkumpul: 0/3
+                </p>
+
+                <div class="camera-buttons">
+
+                    <button
+                        type="button"
+                        class="login-button"
+                        onclick="startCamera()"
+                        id="start-button">
+                        Aktifkan Kamera
+                    </button>
+
+                    <button
+                        type="button"
+                        class="login-button"
+                        id="capture-button"
+                        onclick="captureFace()"
+                        disabled>
+                        Ambil Sampel Wajah
+                    </button>
+
+                    <button
+                        type="button"
+                        class="login-button"
+                        id="submit-button"
+                        onclick="submitSamples()"
+                        disabled>
+                        Simpan Pendaftaran Wajah
+                    </button>
+
+                </div>
+
+                <p id="result" style="margin-top:20px;"></p>
+
+                <a href="{{ url_for('admin_tambah_siswa') }}">
+                    Kembali ke Data Siswa
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+
+let cameraStream = null;
+let samples = [];
+let aiRunning = false;
+let latestAiValid = false;
+let submitting = false;
+
+const video = document.getElementById("camera");
+const snapshot = document.getElementById("snapshot");
+const aiCanvas = document.getElementById("ai-canvas");
+const aiFrame = document.getElementById("ai-frame");
+
+const statusText = document.getElementById("camera-status");
+const sampleCount = document.getElementById("sample-count");
+const captureButton = document.getElementById("capture-button");
+const submitButton = document.getElementById("submit-button");
+const startButton = document.getElementById("start-button");
+const result = document.getElementById("result");
+
+const aiStatus = document.getElementById("ai-status");
+const aiDetail = document.getElementById("ai-detail");
+
+const AI_URL = "{{ url_for('validasi_wajah_live') }}";
+const SAVE_URL = "{{ url_for('daftar_wajah', siswa_id=siswa.id) }}";
+
+
+function probabilityPercent(value) {
+
+    let number = Number(value || 0);
+
+    if (number <= 1) {
+        number = number * 100;
+    }
+
+    return Math.round(number);
+}
+
+
+async function startCamera() {
+
+    try {
+
+        if (cameraStream) {
+            stopCamera();
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: "user"
+            },
+            audio: false
+        });
+
+        video.srcObject = cameraStream;
+
+        await video.play();
+
+        aiFrame.style.display = "block";
+
+        aiRunning = true;
+        latestAiValid = false;
+
+        captureButton.disabled = true;
+        submitButton.disabled = true;
+        startButton.disabled = true;
+
+        statusText.textContent =
+            "Kamera aktif. Menghubungkan sensor AI...";
+
+        aiStatus.textContent =
+            "Menghubungkan Face Landmarker dan Hand Landmarker...";
+
+        aiDetail.textContent =
+            "Mohon tunggu proses deteksi.";
+
+        runAiScanner();
+
+    } catch (error) {
+
+        statusText.textContent =
+            "Kamera gagal dibuka: " + error.message;
+
+        aiStatus.textContent = "Kamera tidak tersedia.";
+
+        startButton.disabled = false;
+
+    }
+}
+
+
+function canvasToBlob(canvas) {
+
+    return new Promise(resolve => {
+
+        canvas.toBlob(resolve, "image/jpeg", 0.75);
+
+    });
+
+}
+
+
+async function runAiScanner() {
+
+    if (!aiRunning) return;
+
+    try {
+
+        if (!video.videoWidth || !video.videoHeight) {
+            setTimeout(runAiScanner, 500);
+            return;
+        }
+
+        aiCanvas.width = 640;
+        aiCanvas.height = 480;
+
+        const context = aiCanvas.getContext("2d");
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            aiCanvas.width,
+            aiCanvas.height
+        );
+
+        const blob = await canvasToBlob(aiCanvas);
+
+        if (!blob) {
+            throw new Error("Gagal mengambil gambar kamera.");
+        }
+
+        const formData = new FormData();
+
+        formData.append("image", blob, "camera.jpg");
+
+        const response = await fetch(AI_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("API AI memberikan status " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!aiRunning) return;
+
+        if (data.frame) {
+            aiFrame.src = data.frame;
+        }
+
+        latestAiValid = Boolean(data.success);
+
+        const normal = probabilityPercent(data.normal_probability);
+        const occluded = probabilityPercent(data.occluded_probability);
+
+        if (data.success) {
+
+            aiStatus.textContent = "WAJAH TERDETEKSI - VALID";
+
+            aiDetail.textContent =
+                "Normal: " + normal +
+                "% | Tertutup: " + occluded +
+                "% | Tangan terdeteksi: " +
+                (data.hand_detected ? "Ya" : "Tidak");
+
+            statusText.textContent =
+                "Wajah memenuhi validasi. Silakan ambil sampel.";
+
+            if (samples.length < 3 && !submitting) {
+                captureButton.disabled = false;
+            }
+
+        } else {
+
+            aiStatus.textContent = "WAJAH BELUM MEMENUHI VALIDASI";
+
+            aiDetail.textContent =
+                (data.message || "Posisikan wajah dengan jelas.") +
+                " | Normal: " + normal +
+                "% | Tertutup: " + occluded + "%";
+
+            statusText.textContent =
+                "Tunggu sampai AI menyatakan wajah valid.";
+
+            captureButton.disabled = true;
+
+        }
+
+    } catch (error) {
+
+        latestAiValid = false;
+        captureButton.disabled = true;
+
+        aiStatus.textContent = "Koneksi sensor AI bermasalah.";
+
+        aiDetail.textContent = error.message;
+
+    }
+
+    // Mencegah permintaan API bertumpuk.
+    if (aiRunning) {
+        setTimeout(runAiScanner, 500);
+    }
+
+}
+
+
+function captureFace() {
+
+    if (!cameraStream || video.videoWidth === 0) {
+        result.textContent = "Aktifkan kamera terlebih dahulu.";
+        return;
+    }
+
+    if (!latestAiValid) {
+        result.textContent =
+            "Wajah belum lolos validasi AI.";
+        return;
+    }
+
+    if (samples.length >= 3) {
+        return;
+    }
+
+    snapshot.width = video.videoWidth;
+    snapshot.height = video.videoHeight;
+
+    const context = snapshot.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        snapshot.width,
+        snapshot.height
+    );
+
+    const imageData = snapshot.toDataURL("image/jpeg", 0.85);
+
+    samples.push(imageData);
+
+    sampleCount.textContent =
+        "Sampel terkumpul: " + samples.length + "/3";
+
+    result.textContent =
+        "Sampel " + samples.length + " berhasil diambil.";
+
+    if (samples.length === 1) {
+
+        statusText.textContent =
+            "Sampel pertama berhasil. Sedikit ubah posisi kepala.";
+
+    }
+
+    if (samples.length === 2) {
+
+        statusText.textContent =
+            "Sampel kedua berhasil. Ubah sedikit sudut kepala lagi.";
+
+    }
+
+    if (samples.length === 3) {
+
+        statusText.textContent =
+            "Tiga sampel berhasil diambil. Siap disimpan.";
+
+        captureButton.disabled = true;
+        submitButton.disabled = false;
+
+    }
+
+}
+
+
+async function submitSamples() {
+
+    if (samples.length !== 3) {
+        result.textContent =
+            "Ambil 3 sampel terlebih dahulu.";
+        return;
+    }
+
+    submitting = true;
+    submitButton.disabled = true;
+    captureButton.disabled = true;
+
+    result.textContent =
+        "AI sedang memproses dan menyimpan wajah siswa...";
+
+    try {
+
+        const formData = new FormData();
+
+        for (let i = 0; i < samples.length; i++) {
+
+            const blob = await fetch(samples[i]).then(res => res.blob());
+
+            formData.append(
+                "images",
+                blob,
+                "wajah_" + (i + 1) + ".jpg"
+            );
+
+        }
+
+        const response = await fetch(SAVE_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        result.textContent = data.message;
+
+        if (data.success) {
+
+            stopCamera();
+
+            setTimeout(() => {
+
+                window.location.href =
+                    "{{ url_for('admin_tambah_siswa') }}";
+
+            }, 2000);
+
+        } else {
+
+            submitting = false;
+            submitButton.disabled = false;
+
+            if (latestAiValid && samples.length < 3) {
+                captureButton.disabled = false;
+            }
+
+        }
+
+    } catch (error) {
+
+        result.textContent =
+            "Terjadi kesalahan: " + error.message;
+
+        submitting = false;
+        submitButton.disabled = false;
+
+    }
+
+}
+
+
+function stopCamera() {
+
+    aiRunning = false;
+    latestAiValid = false;
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => track.stop());
+
+        cameraStream = null;
+
+    }
+
+    video.srcObject = null;
+    aiFrame.style.display = "none";
+
+    captureButton.disabled = true;
+    startButton.disabled = false;
+
+    aiStatus.textContent = "Sensor AI berhenti.";
+
+}
+
+
+window.addEventListener("beforeunload", stopCamera);
+
+</script>
+
+</body>
+</html>

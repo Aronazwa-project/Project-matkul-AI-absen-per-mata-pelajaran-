@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Siswa - SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #294d6b;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #8295a7;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .day-badge {
+            display: inline-block;
+            background: #e4f3fc;
+            color: #347eae;
+            padding: 10px 18px;
+            border-radius: 25px;
+            margin-top: 12px;
+        }
+
+        .schedule-card {
+            background: white;
+            border: 1px solid #e1eaf2;
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 18px;
+            transition: 0.2s;
+        }
+
+        .schedule-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+        }
+
+        .schedule-title {
+            color: #294d6b;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .schedule-info {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-label {
+            color: #8295a7;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            color: #405b75;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .btn-start {
+            background: #5ba9dc;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-start:hover {
+            background: #398fc8;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #8295a7;
+        }
+
+        .empty-state .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .notice {
+            background: #e8f4fc;
+            border-left: 4px solid #5ba9dc;
+            border-radius: 10px;
+            padding: 18px;
+            color: #39799f;
+            margin-top: 25px;
+        }
+
+        .logout {
+            color: #e85b64;
+        }
+
+        @media (max-width: 750px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            .schedule-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+
+            <p style="padding:15px 20px; color:#8a9aaa;">
+                MENU GURU
+            </p>
+
+            <a href="/guru/dashboard" class="menu-item">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            <a href="/guru/jadwal" class="menu-item">
+                ◷ &nbsp; Jadwal Mengajar
+            </a>
+
+            <a href="/guru/absensi" class="menu-item active">
+                ♙ &nbsp; Absensi Siswa
+            </a>
+
+            <a href="#" class="menu-item">
+                ▧ &nbsp; Laporan Absensi
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                Keluar
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <header class="page-header">
+
+            <h1>Absensi Siswa</h1>
+
+            <p>
+                Selamat datang, {{ current_user.nama }}.
+                Silakan pilih jadwal untuk memulai absensi.
+            </p>
+
+        </header>
+
+
+        <!-- INFORMASI HARI -->
+        <section class="content-card">
+
+            <h2 style="color:#294d6b;">
+                Jadwal Absensi Hari Ini
+            </h2>
+
+            <p style="color:#8295a7; margin-top:12px;">
+                Berikut adalah jadwal pelajaran yang menjadi
+                tanggung jawab kamu.
+            </p>
+
+            <div class="day-badge">
+                Hari {{ hari_ini }}
+            </div>
+
+        </section>
+
+
+        <!-- DAFTAR JADWAL -->
+        <h2 style="color:#294d6b; margin-bottom:18px;">
+            Pilih Jadwal Pelajaran
+        </h2>
+
+
+        {% if daftar_jadwal %}
+
+            {% for jadwal in daftar_jadwal %}
+
+                <section class="schedule-card">
+
+                    <div class="schedule-title">
+                        {{ jadwal.mata_pelajaran }}
+                    </div>
+
+                    <div class="schedule-info">
+
+                        <div>
+                            <div class="info-label">
+                                Kelas
+                            </div>
+
+                            <div class="info-value">
+                                {{ kelas_by_id.get(jadwal.kelas_id, 'Kelas tidak ditemukan') }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="info-label">
+                                Jam Mulai
+                            </div>
+
+                            <div class="info-value">
+                                {{ jadwal.jam_mulai }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="info-label">
+                                Jam Selesai
+                            </div>
+
+                            <div class="info-value">
+                                {{ jadwal.jam_selesai }}
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <form method="POST"
+                          action="{{ url_for('mulai_absensi', jadwal_id=jadwal.id) }}">
+
+                        <button type="submit" class="btn-start">
+                            📷 Mulai Absensi AI
+                        </button>
+
+                    </form>
+
+                </section>
+
+            {% endfor %}
+
+        {% else %}
+
+            <section class="content-card">
+
+                <div class="empty-state">
+
+                    <div class="icon">📅</div>
+
+                    <h3 style="color:#405b75;">
+                        Tidak Ada Jadwal Hari Ini
+                    </h3>
+
+                    <p style="margin-top:10px;">
+                        Belum ada jadwal mengajar yang ditetapkan
+                        untuk hari {{ hari_ini }}.
+                    </p>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- INFORMASI -->
+        <div class="notice">
+
+            <strong>Informasi Absensi AI</strong>
+
+            <p style="margin-top:8px;">
+                Pilih jadwal pelajaran yang sesuai, kemudian
+                tekan tombol Mulai Absensi AI. Sistem akan
+                membuka kamera laptop untuk mengenali wajah
+                siswa yang sudah terdaftar.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

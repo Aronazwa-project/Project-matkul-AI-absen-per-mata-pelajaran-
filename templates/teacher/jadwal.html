@@ -1,0 +1,1139 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kalender Akademik - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* =====================================
+           DASAR
+        ===================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .main-content {
+            padding: 30px;
+            background: #F2F6FA;
+            min-height: 100vh;
+            min-width: 0;
+        }
+
+        .topbar {
+            margin-bottom: 27px;
+        }
+
+        .topbar h1 {
+            color: #294D6B;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .topbar p {
+            color: #8295A7;
+            font-size: 14px;
+        }
+
+        .section-title {
+            color: #294D6B;
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        /* =====================================
+           SUMMARY
+        ===================================== */
+
+        .summary-card {
+            background: #FFFFFF;
+            padding: 23px 25px;
+            border-radius: 17px;
+            box-shadow: 0 5px 18px rgba(65, 113, 150, 0.06);
+            margin-bottom: 27px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .summary-card p {
+            color: #8295A7;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        .summary-card h2 {
+            color: #347EAE;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .summary-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: #E5F3FC;
+            color: #398FC8;
+        }
+
+        .summary-icon svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        /* =====================================
+           LAYOUT KALENDER
+        ===================================== */
+
+        .calendar-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.9fr);
+            gap: 21px;
+            align-items: start;
+        }
+
+        .calendar-panel,
+        .agenda-panel {
+            background: #FFFFFF;
+            border: 1px solid #E7EEF4;
+            border-radius: 19px;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(65, 113, 150, 0.07);
+        }
+
+        /* =====================================
+           HEADER KALENDER
+        ===================================== */
+
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 21px;
+        }
+
+        .calendar-month-title {
+            color: #294D6B;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-button {
+            background: #263B59;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .today-button:hover {
+            background: #395779;
+        }
+
+        .month-button {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #DCE7F0;
+            background: #F5F9FC;
+            color: #456A88;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .month-button:hover {
+            background: #E5F3FC;
+            border-color: #A9D5F0;
+        }
+
+        .month-button svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* =====================================
+           HARI KALENDER
+        ===================================== */
+
+        .calendar-weekdays,
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .calendar-weekdays {
+            margin-bottom: 9px;
+        }
+
+        .calendar-weekdays div {
+            text-align: center;
+            padding: 9px 2px;
+            color: #8295A7;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .calendar-day {
+            position: relative;
+            min-height: 70px;
+            border: 1px solid transparent;
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 9px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #405B75;
+            transition: 0.2s;
+        }
+
+        .calendar-day:hover {
+            background: #EDF5FB;
+            border-color: #BDD9EB;
+        }
+
+        .calendar-day.outside-month {
+            opacity: 0.32;
+            background: #FAFBFC;
+        }
+
+        .calendar-day.today {
+            border-color: #263B59;
+            background: #EDF2F8;
+        }
+
+        .calendar-day.selected {
+            background: #DFEFFB;
+            border-color: #579CC8;
+            box-shadow: 0 3px 10px rgba(65, 145, 195, 0.12);
+        }
+
+        .calendar-day-number {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .calendar-day.today .calendar-day-number {
+            color: #263B59;
+            font-weight: 800;
+        }
+
+        .calendar-day.selected .calendar-day-number {
+            color: #287EAD;
+            font-weight: 800;
+        }
+
+        /* SATU WARNA TITIK: NAVY BLUE */
+
+        .calendar-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #263B59;
+            display: block;
+        }
+
+        .calendar-dots {
+            min-height: 7px;
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .calendar-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+            color: #8295A7;
+            font-size: 11px;
+        }
+
+        /* =====================================
+           PANEL AGENDA
+        ===================================== */
+
+        .agenda-date {
+            font-size: 20px;
+            color: #294D6B;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .agenda-subtitle {
+            font-size: 12px;
+            color: #8996A5;
+            margin-bottom: 21px;
+        }
+
+        .agenda-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .agenda-event {
+            padding: 15px;
+            border-radius: 13px;
+            border-left: 4px solid #5BA9DC;
+            background: #EAF5FC;
+            transition: 0.2s;
+        }
+
+        .agenda-event:hover {
+            transform: translateY(-2px);
+        }
+
+        .agenda-event.color-purple {
+            background: #F0EBFA;
+            border-left-color: #907CC5;
+        }
+
+        .agenda-event.color-yellow {
+            background: #FFF4DE;
+            border-left-color: #E2AC52;
+        }
+
+        .agenda-event.color-green {
+            background: #E7F5EC;
+            border-left-color: #68AF85;
+        }
+
+        .agenda-event-time {
+            color: #57748D;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .agenda-event-subject {
+            color: #294D6B;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            text-transform: capitalize;
+        }
+
+        .agenda-event-meta {
+            color: #74899C;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .agenda-empty {
+            background: #F7FAFC;
+            border: 1px dashed #D5E2EC;
+            border-radius: 13px;
+            padding: 30px 15px;
+            text-align: center;
+            color: #8996A5;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .agenda-empty svg {
+            display: block;
+            width: 30px;
+            height: 30px;
+            margin: 0 auto 12px;
+            color: #8CBBD9;
+        }
+
+        /* =====================================
+           KETERANGAN
+        ===================================== */
+
+        .calendar-info {
+            background: #F4F8FC;
+            border-radius: 12px;
+            padding: 13px;
+            margin-top: 20px;
+            color: #8295A7;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* =====================================
+           EMPTY DATA
+        ===================================== */
+
+        .empty-calendar {
+            text-align: center;
+            padding: 45px 15px;
+            color: #8295A7;
+        }
+
+        .empty-calendar svg {
+            width: 42px;
+            height: 42px;
+            color: #8CBBD9;
+            margin-bottom: 12px;
+        }
+
+        .empty-calendar h3 {
+            color: #55738C;
+            margin-bottom: 8px;
+        }
+
+        /* =====================================
+           DATA TERSEMBUNYI
+        ===================================== */
+
+        .calendar-source {
+            display: none;
+        }
+
+        /* =====================================
+           RESPONSIVE
+        ===================================== */
+
+        @media (max-width: 1050px) {
+            .calendar-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            .calendar-panel,
+            .agenda-panel {
+                padding: 15px;
+            }
+
+            .calendar-day {
+                min-height: 55px;
+                padding: 7px 2px;
+            }
+
+            .calendar-weekdays div {
+                font-size: 10px;
+            }
+
+            .calendar-month-title {
+                font-size: 18px;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .calendar-days,
+            .calendar-weekdays {
+                gap: 3px;
+            }
+
+            .calendar-day {
+                min-height: 48px;
+            }
+
+            .calendar-day-number {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR GURU -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+
+            <p style="padding: 15px 20px; color: #E8E6DC;">
+                MENU GURU
+            </p>
+
+            <a href="/guru/dashboard" class="menu-item">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            <a href="/guru/jadwal" class="menu-item active">
+                ◷ &nbsp; Jadwal Mengajar
+            </a>
+
+            <a href="/guru/absensi" class="menu-item">
+                ♙ &nbsp; Absensi Siswa
+            </a>
+
+            <a href="/guru/laporan" class="menu-item">
+                ▧ &nbsp; Laporan Absensi
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                Keluar
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Kalender Akademik</h1>
+
+                <p>
+                    Selamat datang,
+                    <strong>{{ current_user.nama }}</strong>.
+                    Berikut jadwal mengajar kamu.
+                </p>
+            </div>
+
+        </header>
+
+
+        <!-- RINGKASAN -->
+        <section class="summary-card">
+
+            <div>
+                <p>Total Jadwal Mengajar</p>
+                <h2>{{ daftar_jadwal|length }}</h2>
+            </div>
+
+            <div class="summary-icon">
+                <i data-lucide="calendar-check"></i>
+            </div>
+
+        </section>
+
+
+        <!-- KALENDER -->
+        <section>
+
+            <h2 class="section-title">
+                Kalender Jadwal Pelajaran
+            </h2>
+
+            {% if daftar_jadwal %}
+
+            <div class="calendar-layout">
+
+                <!-- KALENDER BULANAN -->
+                <div class="calendar-panel">
+
+                    <div class="calendar-toolbar">
+
+                        <div class="calendar-controls">
+
+                            <button
+                                type="button"
+                                class="today-button"
+                                id="todayButton">
+                                Hari Ini
+                            </button>
+
+                            <button
+                                type="button"
+                                class="month-button"
+                                id="previousMonth"
+                                aria-label="Bulan sebelumnya">
+                                <i data-lucide="chevron-left"></i>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="month-button"
+                                id="nextMonth"
+                                aria-label="Bulan berikutnya">
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="calendar-month-title"
+                         id="calendarMonthTitle">
+                    </div>
+
+
+                    <!-- NAMA HARI -->
+                    <div class="calendar-weekdays"
+                         style="margin-top:18px;">
+
+                        <div>Sen</div>
+                        <div>Sel</div>
+                        <div>Rab</div>
+                        <div>Kam</div>
+                        <div>Jum</div>
+                        <div>Sab</div>
+                        <div>Min</div>
+
+                    </div>
+
+
+                    <!-- TANGGAL DINAMIS -->
+                    <div class="calendar-days"
+                         id="calendarDays">
+                    </div>
+
+
+                    <div class="calendar-legend">
+
+                        <span class="calendar-dot"></span>
+
+                        <span>
+                            Tanggal memiliki jadwal mengajar
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- AGENDA -->
+                <aside class="agenda-panel">
+
+                    <div class="agenda-date"
+                         id="agendaDate">
+                    </div>
+
+                    <div class="agenda-subtitle"
+                         id="agendaSubtitle">
+                    </div>
+
+                    <div class="agenda-list"
+                         id="agendaEvents">
+                    </div>
+
+                    <div class="calendar-info">
+                        <i data-lucide="info"
+                           style="width:14px;height:14px;vertical-align:middle;">
+                        </i>
+
+                        Jadwal pelajaran mengikuti hari mingguan
+                        yang telah ditentukan oleh Admin.
+                    </div>
+
+                </aside>
+
+            </div>
+
+            {% else %}
+
+                <div class="content-card">
+
+                    <div class="empty-calendar">
+
+                        <i data-lucide="calendar-x"></i>
+
+                        <h3>Belum Ada Jadwal Mengajar</h3>
+
+                        <p>
+                            Admin belum memberikan jadwal
+                            pelajaran kepada akun kamu.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- SUMBER DATA JADWAL DARI DATABASE -->
+<div class="calendar-source" id="calendarSource">
+
+    {% for jadwal in daftar_jadwal %}
+
+        <div class="calendar-event-source"
+
+             data-day="{{ jadwal.hari|lower|trim }}"
+
+             data-start="{{ jadwal.jam_mulai }}"
+
+             data-end="{{ jadwal.jam_selesai }}"
+
+             data-subject="{{ jadwal.mata_pelajaran }}"
+
+             data-class="{{ kelas_by_id.get(jadwal.kelas_id, '-') }}">
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- JAVASCRIPT KALENDER -->
+<script>
+
+    lucide.createIcons();
+
+
+    // =====================================
+    // DATA JADWAL DARI FLASK
+    // =====================================
+
+    const calendarEvents = Array.from(
+        document.querySelectorAll(".calendar-event-source")
+    ).map(item => ({
+
+        day: (item.dataset.day || "").trim().toLowerCase(),
+
+        start: item.dataset.start || "",
+
+        end: item.dataset.end || "",
+
+        subject: item.dataset.subject || "",
+
+        className: item.dataset.class || "-"
+
+    }));
+
+
+    // =====================================
+    // NAMA HARI DAN BULAN
+    // =====================================
+
+    const dayNames = [
+        "minggu",
+        "senin",
+        "selasa",
+        "rabu",
+        "kamis",
+        "jumat",
+        "sabtu"
+    ];
+
+    const dayNamesLong = [
+        "Minggu",
+        "Senin",
+        "Selasa",
+        "Rabu",
+        "Kamis",
+        "Jumat",
+        "Sabtu"
+    ];
+
+    const monthNames = [
+        "Januari",
+        "Februari",
+        "Maret",
+        "April",
+        "Mei",
+        "Juni",
+        "Juli",
+        "Agustus",
+        "September",
+        "Oktober",
+        "November",
+        "Desember"
+    ];
+
+
+    // =====================================
+    // TANGGAL SAAT INI
+    // =====================================
+
+    const now = new Date();
+
+    let visibleMonth = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+    );
+
+    let selectedDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+
+
+    // =====================================
+    // AMBIL JADWAL SESUAI HARI
+    // =====================================
+
+    function eventsForDate(date) {
+
+        const selectedDay = dayNames[date.getDay()];
+
+        return calendarEvents
+            .filter(event => event.day === selectedDay)
+            .sort((a, b) => a.start.localeCompare(b.start));
+
+    }
+
+
+    // =====================================
+    // FORMAT TANGGAL
+    // =====================================
+
+    function formatDate(date) {
+
+        return `${date.getDate()} ${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+
+    }
+
+
+    // =====================================
+    // TAMPILKAN AGENDA
+    // =====================================
+
+    function renderAgenda() {
+
+        const events = eventsForDate(selectedDate);
+
+        const agendaDate = document.getElementById("agendaDate");
+
+        const agendaSubtitle = document.getElementById("agendaSubtitle");
+
+        const agendaContainer = document.getElementById("agendaEvents");
+
+
+        agendaDate.textContent = formatDate(selectedDate);
+
+        agendaSubtitle.textContent =
+            `${dayNamesLong[selectedDate.getDay()]} · ${events.length} Jadwal Pelajaran`;
+
+
+        agendaContainer.innerHTML = "";
+
+
+        // JIKA TIDAK ADA JADWAL
+        if (events.length === 0) {
+
+            agendaContainer.innerHTML = `
+                <div class="agenda-empty">
+                    <i data-lucide="coffee"></i>
+                    Tidak ada jadwal pelajaran pada hari ini.
+                    <br>
+                    Selamat menikmati waktu luang!
+                </div>
+            `;
+
+            lucide.createIcons();
+
+            return;
+
+        }
+
+
+        // WARNA AGENDA BERGANTIAN
+        const agendaColors = [
+            "",
+            "color-purple",
+            "color-yellow",
+            "color-green"
+        ];
+
+
+        events.forEach((event, index) => {
+
+            const card = document.createElement("div");
+
+            card.className =
+                "agenda-event " +
+                agendaColors[index % agendaColors.length];
+
+
+            const time = document.createElement("div");
+
+            time.className = "agenda-event-time";
+
+            time.textContent =
+                `${event.start} - ${event.end}`;
+
+
+            const subject = document.createElement("div");
+
+            subject.className = "agenda-event-subject";
+
+            subject.textContent = event.subject;
+
+
+            const meta = document.createElement("div");
+
+            meta.className = "agenda-event-meta";
+
+            meta.textContent =
+                `Kelas: ${event.className}`;
+
+
+            card.appendChild(time);
+
+            card.appendChild(subject);
+
+            card.appendChild(meta);
+
+
+            agendaContainer.appendChild(card);
+
+        });
+
+    }
+
+
+    // =====================================
+    // RENDER KALENDER BULANAN
+    // =====================================
+
+    function renderCalendar() {
+
+        const year = visibleMonth.getFullYear();
+
+        const month = visibleMonth.getMonth();
+
+
+        document.getElementById("calendarMonthTitle").textContent =
+            `${monthNames[month]} ${year}`;
+
+
+        const calendarGrid =
+            document.getElementById("calendarDays");
+
+        calendarGrid.innerHTML = "";
+
+
+        // HARI PERTAMA BULAN
+        const firstDay = new Date(year, month, 1);
+
+
+        // MINGGU DIMULAI SENIN
+        const mondayOffset =
+            (firstDay.getDay() + 6) % 7;
+
+
+        const gridStart = new Date(
+            year,
+            month,
+            1 - mondayOffset
+        );
+
+
+        const today = new Date();
+
+        today.setHours(0, 0, 0, 0);
+
+
+        // 42 KOTAK KALENDER
+        for (let i = 0; i < 42; i++) {
+
+            const date = new Date(gridStart);
+
+            date.setDate(gridStart.getDate() + i);
+
+
+            const dayEvents = eventsForDate(date);
+
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "calendar-day";
+
+
+            // TANGGAL BULAN LAIN
+            if (date.getMonth() !== month) {
+
+                button.classList.add("outside-month");
+
+            }
+
+
+            // TANGGAL HARI INI
+            const normalizedDate = new Date(date);
+
+            normalizedDate.setHours(0, 0, 0, 0);
+
+
+            if (normalizedDate.getTime() === today.getTime()) {
+
+                button.classList.add("today");
+
+            }
+
+
+            // TANGGAL TERPILIH
+            const selected = new Date(selectedDate);
+
+            selected.setHours(0, 0, 0, 0);
+
+
+            if (normalizedDate.getTime() === selected.getTime()) {
+
+                button.classList.add("selected");
+
+            }
+
+
+            // NOMOR TANGGAL
+            const number = document.createElement("span");
+
+            number.className = "calendar-day-number";
+
+            number.textContent = date.getDate();
+
+            button.appendChild(number);
+
+
+            // TITIK NAVY JIKA ADA JADWAL
+            const dots = document.createElement("span");
+
+            dots.className = "calendar-dots";
+
+
+            if (dayEvents.length > 0) {
+
+                const dot = document.createElement("span");
+
+                dot.className = "calendar-dot";
+
+                dots.appendChild(dot);
+
+            }
+
+
+            button.appendChild(dots);
+
+
+            // KLIK TANGGAL
+            button.addEventListener("click", function() {
+
+                selectedDate = new Date(date);
+
+                renderCalendar();
+
+                renderAgenda();
+
+            });
+
+
+            calendarGrid.appendChild(button);
+
+        }
+
+
+        renderAgenda();
+
+    }
+
+
+    // =====================================
+    // TOMBOL BULAN SEBELUMNYA
+    // =====================================
+
+    document.getElementById("previousMonth")
+        .addEventListener("click", function() {
+
+            visibleMonth.setMonth(
+                visibleMonth.getMonth() - 1
+            );
+
+            renderCalendar();
+
+        });
+
+
+    // =====================================
+    // TOMBOL BULAN BERIKUTNYA
+    // =====================================
+
+    document.getElementById("nextMonth")
+        .addEventListener("click", function() {
+
+            visibleMonth.setMonth(
+                visibleMonth.getMonth() + 1
+            );
+
+            renderCalendar();
+
+        });
+
+
+    // =====================================
+    // KEMBALI KE HARI INI
+    // =====================================
+
+    document.getElementById("todayButton")
+        .addEventListener("click", function() {
+
+            const today = new Date();
+
+            selectedDate = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                today.getDate()
+            );
+
+            visibleMonth = new Date(
+                today.getFullYear(),
+                today.getMonth(),
+                1
+            );
+
+            renderCalendar();
+
+        });
+
+
+    // =====================================
+    // TAMPILKAN KALENDER PERTAMA KALI
+    // =====================================
+
+    if (document.getElementById("calendarDays")) {
+
+        renderCalendar();
+
+    }
+
+</script>
+
+</body>
+</html>

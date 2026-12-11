@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Kelas - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            color: #294d6b;
+            margin-bottom: 5px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            max-width: 650px;
+            box-sizing: border-box;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-group label {
+            color: #405b75;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 15px;
+            border: 1px solid #d4e0eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #70bce8;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .alert-success {
+            background: #e0f5e9;
+            color: #187746;
+        }
+
+        .alert-error {
+            background: #ffe6e6;
+            color: #b42318;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit,
+        .btn-cancel {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-submit {
+            background: #5ba9dc;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #398fc8;
+        }
+
+        .btn-cancel {
+            background: #e8eef4;
+            color: #405b75;
+        }
+
+        .btn-cancel:hover {
+            background: #d8e3ed;
+        }
+
+        @media (max-width: 700px) {
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Edit Data Kelas</h1>
+                <p>Perbarui nama kelas SMA X</p>
+            </div>
+        </header>
+
+        <!-- NOTIFIKASI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="content-card">
+
+            <form method="POST"
+                  action="{{ url_for('edit_kelas', kelas_id=kelas.id) }}">
+
+                <div class="form-group">
+
+                    <label>Nama Kelas</label>
+
+                    <input
+                        type="text"
+                        name="nama_kelas"
+                        value="{{ kelas.nama_kelas }}"
+                        placeholder="Masukkan nama kelas"
+                        required>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button type="submit" class="btn-submit">
+                        Simpan Perubahan
+                    </button>
+
+                    <a href="{{ url_for('admin_kelas') }}"
+                       class="btn-cancel">
+                        Kembali
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>

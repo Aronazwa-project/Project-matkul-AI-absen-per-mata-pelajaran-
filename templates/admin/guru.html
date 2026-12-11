@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Guru - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            color: #294d6b;
+            margin-bottom: 5px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #294d6b;
+            margin-bottom: 18px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .form-group label {
+            color: #405b75;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 15px;
+            border: 1px solid #d4e0eb;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input:focus {
+            border-color: #70bce8;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 48px 13px 15px;
+        }
+
+        .password-wrapper .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            padding: 5px;
+            color: #7892a8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-wrapper .toggle-password:hover {
+            color: #319bd5;
+        }
+
+        .btn-submit {
+            background: #5ba9dc;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 12px 20px;
+            margin-top: 22px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-submit:hover {
+            background: #398fc8;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #e7f4fc;
+            color: #39799f;
+            padding: 16px;
+            text-align: left;
+        }
+
+        td {
+            padding: 17px 16px;
+            border-bottom: 1px solid #e5edf4;
+            color: #405b75;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .alert-success {
+            background: #e0f5e9;
+            color: #187746;
+        }
+
+        .alert-error {
+            background: #ffe6e6;
+            color: #b42318;
+        }
+
+        .role-badge {
+            background: #e2f5ed;
+            color: #198754;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            border: none;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-edit {
+            background: #e1f2fc;
+            color: #287eae;
+        }
+
+        .btn-edit:hover {
+            background: #cce9fa;
+        }
+
+        .btn-delete {
+            background: #ffe5e5;
+            color: #c62828;
+        }
+
+        .btn-delete:hover {
+            background: #ffd1d1;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Data Guru</h1>
+                <p>Kelola akun Guru SMA X</p>
+            </div>
+        </header>
+
+        <!-- NOTIFIKASI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- FORM TAMBAH GURU -->
+        <section class="section">
+
+            <h2>Tambah Akun Guru</h2>
+
+            <div class="content-card">
+
+                <form method="POST"
+                      action="{{ url_for('admin_guru') }}">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Nama Guru</label>
+                            <input
+                                type="text"
+                                name="nama"
+                                placeholder="Masukkan nama guru"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input
+                                type="text"
+                                name="username"
+                                placeholder="Buat username guru"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+
+                            <div class="password-wrapper">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="password"
+                                    placeholder="Buat password guru"
+                                    required>
+
+                                <button
+                                    type="button"
+                                    class="toggle-password"
+                                    onclick="togglePassword()"
+                                    aria-label="Tampilkan password">
+
+                                    <svg
+                                        id="eye-icon"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="21"
+                                        height="21"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round">
+
+                                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        + Tambahkan Guru
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- DAFTAR GURU -->
+        <section class="section">
+
+            <h2>Daftar Guru</h2>
+
+            <div class="content-card">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Nama Guru</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for guru in daftar_guru %}
+
+
+                            <tr>
+                                <td>{{ loop.index }}</td>
+
+                                <td>{{ guru.nama }}</td>
+
+                                <td>{{ guru.username }}</td>
+
+                                <td>
+                                    <span class="role-badge">
+                                        Guru
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="action-buttons">
+
+                                        <a href="{{ url_for('edit_guru', guru_id=guru.id) }}"
+                                           class="btn-edit">
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('hapus_guru', guru_id=guru.id) }}"
+                                            onsubmit="return confirm('Yakin ingin menghapus akun guru ini?');">
+
+                                            <button type="submit" class="btn-delete">
+                                                Hapus
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="5" style="text-align:center;">
+                                    Belum ada akun Guru.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- JAVASCRIPT SHOW / HIDE PASSWORD -->
+<script>
+function togglePassword() {
+
+    const password = document.getElementById("password");
+    const icon = document.getElementById("eye-icon");
+    const button = document.querySelector(".toggle-password");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        button.setAttribute("aria-label", "Sembunyikan password");
+
+        icon.innerHTML = `
+            <path d="M3 3l18 18"/>
+            <path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+            <path d="M9.9 5.2A10.5 10.5 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3 3.8"/>
+            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 004-.8"/>
+        `;
+
+    } else {
+
+        password.type = "password";
+
+        button.setAttribute("aria-label", "Tampilkan password");
+
+        icon.innerHTML = `
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+        `;
+    }
+}
+</script>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>

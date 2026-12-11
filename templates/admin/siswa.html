@@ -1,0 +1,1398 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Siswa - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #eaf1fa;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            margin-bottom: 28px;
+        }
+
+        .topbar h1 {
+            color: #142d4e;
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .topbar p {
+            color: #71849b;
+        }
+
+        .section {
+            margin-bottom: 26px;
+        }
+
+        .content-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 17px;
+            box-shadow: 0 5px 18px rgba(20, 45, 78, 0.06);
+            border: 1px solid #e2eaf3;
+        }
+
+        /* ALERT */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #def5e8;
+            color: #198754;
+        }
+
+        .alert-error {
+            background: #ffebeb;
+            color: #c03939;
+        }
+
+        /* JUDUL BAGIAN */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            color: #142d4e;
+            font-size: 23px;
+            margin: 0;
+        }
+
+        .section-heading p {
+            color: #7b8ca2;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .section-heading i {
+            width: 34px;
+            height: 34px;
+            color: #1769aa;
+        }
+
+        /* KARTU KELAS */
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .class-card {
+            width: 100%;
+            min-height: 105px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            padding: 20px;
+            border: 1px solid #e3ebf5;
+            border-radius: 15px;
+            background: #fff;
+            color: #142d4e;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s ease;
+            box-shadow: 0 4px 12px rgba(20, 45, 78, 0.04);
+        }
+
+        .class-card:hover {
+            transform: translateY(-3px);
+            border-color: #398fe0;
+            box-shadow: 0 8px 20px rgba(23, 105, 170, 0.12);
+        }
+
+        .class-card.active {
+            background: linear-gradient(120deg, #0878e8, #064db3);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(6, 91, 190, 0.22);
+        }
+
+        .class-icon {
+            width: 55px;
+            height: 55px;
+            flex-shrink: 0;
+            border-radius: 13px;
+            background: #e8f2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1769c2;
+        }
+
+        .class-icon i {
+            width: 30px;
+            height: 30px;
+        }
+
+        .class-card.active .class-icon {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+        }
+
+        .class-info {
+            flex: 1;
+        }
+
+        .class-info h3 {
+            font-size: 19px;
+            margin-bottom: 5px;
+        }
+
+        .class-info p {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .class-arrow {
+            width: 23px;
+            height: 23px;
+        }
+
+        /* DETAIL KELAS */
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .detail-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .detail-title h2 {
+            color: #142d4e;
+            font-size: 25px;
+            margin-bottom: 4px;
+        }
+
+        .detail-title p {
+            color: #7b8ca2;
+            font-size: 13px;
+        }
+
+        .detail-title i {
+            width: 40px;
+            height: 40px;
+            color: #1769c2;
+        }
+
+        /* BUTTON */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+            margin: 2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.96);
+        }
+
+        .btn-add {
+            background: linear-gradient(120deg, #0878e8, #0753bd);
+            color: #fff;
+            padding: 12px 19px;
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            background: #e1efff;
+            color: #1264ba;
+        }
+
+        .btn-face {
+            background: #dff7e9;
+            color: #138348;
+        }
+
+        .btn-delete {
+            background: #ffebeb;
+            color: #d93636;
+        }
+
+        .btn-submit {
+            background: #126ac4;
+            color: white;
+            margin-top: 18px;
+            padding: 12px 20px;
+        }
+
+        /* FORM TAMBAH SISWA */
+        .add-form-card {
+            display: none;
+            margin-bottom: 24px;
+        }
+
+        .add-form-card.show {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: #405b75;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 13px 15px;
+            border: 1px solid #d4e0eb;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            width: 100%;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2588dc;
+            box-shadow: 0 0 0 3px rgba(37,136,220,0.10);
+        }
+
+
+/* PENDAFTARAN WAJAH SISWA */
+.face-registration {
+    margin-top: 25px;
+    padding: 20px;
+    border: 1px solid #dce7f3;
+    border-radius: 14px;
+    background: #f7faff;
+}
+
+.face-registration h3 {
+    color: #142d4e;
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.face-registration p {
+    color: #71849b;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+
+.camera-area {
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 4 / 3;
+    background: #102b4c;
+    border-radius: 13px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* VIDEO KAMERA ASLI */
+.camera-area video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+    transform: scaleX(-1);
+}
+
+/* OVERLAY SENSOR AI */
+#aiFrame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: none;
+    z-index: 2;
+    pointer-events: none;
+}
+
+
+.ai-indicator {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    left: auto;
+    z-index: 3;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: rgba(20, 35, 55, 0.90);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+
+
+
+.camera-area video {
+    display: block;
+    width: 100%;
+    min-height: 250px;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+.camera-placeholder {
+    color: white;
+    text-align: center;
+    padding: 75px 15px;
+}
+
+.camera-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-camera {
+    background: #e1efff;
+    color: #1264ba;
+}
+
+.btn-capture {
+    background: #126ac4;
+    color: white;
+}
+
+.btn-camera:disabled,
+.btn-capture:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.capture-status {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.capture-item {
+    padding: 13px;
+    border: 1px solid #dce7f3;
+    border-radius: 10px;
+    background: white;
+    text-align: center;
+    color: #71849b;
+    font-size: 13px;
+}
+
+.capture-item.success {
+    background: #def5e8;
+    color: #198754;
+    border-color: #b9e8ce;
+}
+
+.capture-message {
+    margin-top: 13px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #e1efff;
+    color: #1264ba;
+    font-size: 13px;
+}
+
+.capture-message.error {
+    background: #ffebeb;
+    color: #c03939;
+}
+
+@media (max-width: 600px) {
+    .capture-status {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+        /* TABEL */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #124f9c;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th:first-child {
+            border-radius: 9px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 9px 0 0;
+        }
+
+        td {
+            padding: 17px 16px;
+            border-bottom: 1px solid #e5edf4;
+            color: #354e68;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f5f9ff;
+        }
+
+        .student-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #142d4e;
+        }
+
+        .student-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e1efff;
+            color: #1264ba;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .status-belum {
+            background: #fff1dc;
+            color: #c47a1a;
+        }
+
+        .status-sudah {
+            background: #def5e8;
+            color: #198754;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #8495a9;
+        }
+
+        .empty-state i {
+            width: 38px;
+            height: 38px;
+            color: #9aadc1;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .class-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR ADMIN TETAP -->
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div>
+                <h1>Data Siswa</h1>
+                <p>Kelola data siswa berdasarkan kelas</p>
+            </div>
+        </header>
+
+        <!-- NOTIFIKASI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- PILIH KELAS -->
+        <section class="section">
+
+            <div class="content-card">
+
+                <div class="section-heading">
+                    <i data-lucide="layers"></i>
+                    <div>
+                        <h2>Pilih Kelas</h2>
+                        <p>Klik salah satu kelas untuk melihat daftar siswa</p>
+                    </div>
+                </div>
+
+                <div class="class-grid">
+
+                    {% for kelas in daftar_kelas %}
+
+                        <button
+                            type="button"
+                            class="class-card {% if loop.first %}active{% endif %}"
+                            data-class-id="{{ kelas.id }}"
+                            onclick="pilihKelas('{{ kelas.id }}')">
+
+                            <div class="class-icon">
+                                <i data-lucide="graduation-cap"></i>
+                            </div>
+
+                            <div class="class-info">
+                                <h3>{{ kelas.nama_kelas }}</h3>
+                                <p>
+                                    {{ daftar_siswa | selectattr('kelas_id', 'equalto', kelas.id) | list | length }}
+                                    Siswa
+                                </p>
+                            </div>
+
+                            <i data-lucide="chevron-right"
+                               class="class-arrow"></i>
+
+                        </button>
+
+                    {% else %}
+
+                        <div class="empty-state">
+                            Belum ada kelas yang terdaftar.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        
+<!-- FORM TAMBAH SISWA -->
+<section class="add-form-card" id="addFormCard">
+
+    <div class="content-card">
+
+        <div class="section-heading">
+            <i data-lucide="user-plus"></i>
+            <div>
+                <h2>Tambah Siswa Baru</h2>
+                <p>Masukkan identitas dan daftarkan wajah siswa</p>
+            </div>
+        </div>
+
+        <form id="formTambahSiswa">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>NIS</label>
+                    <input type="text" name="nis"
+                           placeholder="Masukkan NIS siswa" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Nama Siswa</label>
+                    <input type="text" name="nama"
+                           placeholder="Masukkan nama siswa" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Kelas</label>
+                    <select name="kelas_id" id="formKelasId" required>
+                        <option value="">Pilih kelas</option>
+                        {% for kelas in daftar_kelas %}
+                        <option value="{{ kelas.id }}">
+                            {{ kelas.nama_kelas }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- PENDAFTARAN WAJAH -->
+            <div class="face-registration">
+
+                <h3>
+                    <i data-lucide="scan-face"></i>
+                    Pendaftaran Wajah Siswa
+                </h3>
+
+                <p>
+                    Aktifkan kamera, posisikan wajah di depan kamera,
+                    lalu ambil 3 foto wajah dengan jelas.
+                </p>
+
+                
+<div class="camera-area">
+
+    <video id="cameraVideo"
+           autoplay
+           muted
+           playsinline
+           style="display:none;">
+    </video>
+
+    <!-- HASIL VISUALISASI AI -->
+    <img id="aiFrame" alt="Sensor AI">
+
+    <!-- STATUS SENSOR -->
+    <div id="aiIndicator" class="ai-indicator">
+        AI BELUM AKTIF
+    </div>
+
+    <div class="camera-placeholder"
+         id="cameraPlaceholder">
+
+                        <i data-lucide="camera" style="width:40px;height:40px;"></i>
+                        <p>Kamera belum diaktifkan</p>
+                    </div>
+
+                </div>
+
+                <canvas id="cameraCanvas" style="display:none;"></canvas>
+                <canvas id="aiCanvas" style="display:none;"></canvas>
+
+                <div class="camera-controls">
+
+                    <button type="button"
+                            class="btn btn-camera"
+                            id="startCameraBtn">
+                        <i data-lucide="camera"></i>
+                        Aktifkan Kamera
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-capture"
+                            id="captureBtn"
+                            disabled>
+                        <i data-lucide="scan-face"></i>
+                        Ambil Foto
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-delete"
+                            id="resetCaptureBtn"
+                            disabled>
+                        <i data-lucide="refresh-cw"></i>
+                        Ulangi dari Awal
+                    </button>
+
+                </div>
+
+                <div class="capture-status">
+
+                    <div class="capture-item" id="captureStatus1">
+                        Foto 1: Belum diambil
+                    </div>
+
+                    <div class="capture-item" id="captureStatus2">
+                        Foto 2: Belum diambil
+                    </div>
+
+                    <div class="capture-item" id="captureStatus3">
+                        Foto 3: Belum diambil
+                    </div>
+
+                </div>
+
+                <div class="capture-message" id="captureMessage">
+                    Aktifkan kamera untuk memulai pendaftaran wajah.
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-submit"
+                    id="submitStudentBtn"
+                    disabled>
+                <i data-lucide="user-plus"></i>
+                Tambahkan Siswa
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+        <!-- RINCIAN SISWA -->
+        <section class="section">
+
+            <div class="content-card">
+
+                <div class="detail-header">
+
+                    <div class="detail-title">
+                        <i data-lucide="graduation-cap"></i>
+
+                        <div>
+                            <h2 id="judulKelas">
+                                {% if daftar_kelas %}
+                                    {{ daftar_kelas[0].nama_kelas }}
+                                {% else %}
+                                    Daftar Siswa
+                                {% endif %}
+                            </h2>
+
+                            <p>Daftar siswa berdasarkan kelas yang dipilih</p>
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-add"
+                            onclick="toggleForm()">
+
+                        <i data-lucide="plus"></i>
+                        Tambah Siswa
+
+                    </button>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>NIS</th>
+                                <th>Nama Siswa</th>
+                                <th>Status Wajah</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="studentTableBody">
+
+                            {% for siswa in daftar_siswa %}
+
+                                <tr
+                                    data-siswa-row
+                                    data-kelas-id="{{ siswa.kelas_id }}">
+
+                                    <td class="nomor-siswa"></td>
+
+                                    <td>{{ siswa.nis }}</td>
+
+                                    <td>
+                                        <div class="student-name">
+
+                                            <div class="student-avatar">
+                                                {{ siswa.nama[:1] | upper }}
+                                            </div>
+
+                                            {{ siswa.nama }}
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {% if siswa.face_encoding %}
+
+                                            <span class="status status-sudah">
+                                                Terdaftar
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="status status-belum">
+                                                Belum Terdaftar
+                                            </span>
+
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+
+                                        <div class="action-buttons">
+
+                                            <!-- EDIT -->
+                                            <a
+                                                href="{{ url_for('edit_siswa', siswa_id=siswa.id) }}"
+                                                class="btn btn-edit">
+
+                                                <i data-lucide="pencil"></i>
+                                                Edit
+
+                                            </a>
+
+                                        
+
+                                            <!-- HAPUS -->
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('hapus_siswa', siswa_id=siswa.id) }}"
+                                                onsubmit="return confirm('Yakin ingin menghapus siswa ini?')">
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-delete">
+
+                                                    <i data-lucide="trash-2"></i>
+                                                    Hapus
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                    <div class="empty-state"
+                         id="emptyClassMessage"
+                         style="display:none;">
+
+                        <i data-lucide="users"></i>
+                        <p>Belum ada siswa di kelas ini.</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    
+let cameraStream = null;
+let capturedImages = [];
+
+let aiRunning = false;
+let aiBusy = false;
+let latestAiValid = false;
+
+const video = document.getElementById("cameraVideo");
+const canvas = document.getElementById("cameraCanvas");
+const startCameraBtn = document.getElementById("startCameraBtn");
+const captureBtn = document.getElementById("captureBtn");
+const resetCaptureBtn = document.getElementById("resetCaptureBtn");
+const submitStudentBtn = document.getElementById("submitStudentBtn");
+const captureMessage = document.getElementById("captureMessage");
+const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+const aiCanvas = document.getElementById("aiCanvas");
+const aiFrame = document.getElementById("aiFrame");
+const aiIndicator = document.getElementById("aiIndicator");
+
+const AI_URL = "{{ url_for('validasi_wajah_live') }}";
+
+
+// =====================================
+// LIVE AI FACE SCANNER
+// =====================================
+
+async function jalankanScannerAI() {
+
+    if (!aiRunning || aiBusy) return;
+
+    if (!video.videoWidth || !video.videoHeight) {
+        setTimeout(jalankanScannerAI, 600);
+        return;
+    }
+
+    aiBusy = true;
+
+    try {
+
+        aiCanvas.width = 480;
+        aiCanvas.height = 360;
+
+        const context = aiCanvas.getContext("2d");
+
+     // Balik gambar agar sesuai dengan kamera selfie
+context.save();
+
+context.translate(aiCanvas.width, 0);
+context.scale(-1, 1);
+
+context.drawImage(
+    video,
+    0,
+    0,
+    aiCanvas.width,
+    aiCanvas.height
+);
+
+context.restore();
+
+        const blob = await new Promise(resolve => {
+            aiCanvas.toBlob(resolve, "image/jpeg", 0.65);
+        });
+
+        if (!blob) {
+            throw new Error("Gagal mengambil gambar kamera.");
+        }
+
+        const formData = new FormData();
+
+        formData.append("image", blob, "camera.jpg");
+
+        const response = await fetch(AI_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("API AI gagal: HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!aiRunning) return;
+
+        // Tampilkan gambar hasil pemrosesan AI
+        if (data.frame) {
+            aiFrame.src = data.frame;
+            aiFrame.style.display = "block";
+        }
+
+        latestAiValid = Boolean(data.success);
+
+        if (latestAiValid) {
+
+            aiIndicator.textContent = "WAJAH VALID";
+            aiIndicator.style.background = "#16834a";
+
+            tampilkanPesan(
+                "AI mendeteksi wajah dengan baik. Silakan ambil foto."
+            );
+
+            captureBtn.disabled =
+                capturedImages.length >= 3;
+
+        } else {
+
+            aiIndicator.textContent = "MEMERIKSA WAJAH";
+            aiIndicator.style.background = "#b7791f";
+
+            tampilkanPesan(
+                data.message || "Posisikan wajah di tengah kamera."
+            );
+
+            captureBtn.disabled = true;
+        }
+
+    } catch (error) {
+
+        latestAiValid = false;
+        captureBtn.disabled = true;
+
+        aiIndicator.textContent = "AI TIDAK TERHUBUNG";
+        aiIndicator.style.background = "#c03939";
+
+        tampilkanPesan(
+            "Kesalahan sensor AI: " + error.message,
+            true
+        );
+
+    } finally {
+
+        aiBusy = false;
+
+        if (aiRunning) {
+            setTimeout(jalankanScannerAI, 600);
+        }
+
+    }
+}
+
+
+// MEMILIH KELAS
+function pilihKelas(kelasId) {
+    const cards = document.querySelectorAll(".class-card");
+    const rows = document.querySelectorAll("[data-siswa-row]");
+    const judul = document.getElementById("judulKelas");
+    const emptyMessage = document.getElementById("emptyClassMessage");
+
+    let jumlah = 0;
+    let nomor = 1;
+
+    cards.forEach(card => {
+        card.classList.toggle(
+            "active",
+            card.dataset.classId === String(kelasId)
+        );
+
+        if (card.dataset.classId === String(kelasId)) {
+            judul.textContent = card.querySelector("h3").textContent;
+        }
+    });
+
+    rows.forEach(row => {
+        const cocok = row.dataset.kelasId === String(kelasId);
+        row.style.display = cocok ? "" : "none";
+
+        if (cocok) {
+            row.querySelector(".nomor-siswa").textContent = nomor++;
+            jumlah++;
+        }
+    });
+
+    emptyMessage.style.display = jumlah === 0 ? "block" : "none";
+    document.getElementById("formKelasId").value = kelasId;
+}
+
+// BUKA / TUTUP FORM
+function toggleForm() {
+    const form = document.getElementById("addFormCard");
+    form.classList.toggle("show");
+
+    if (form.classList.contains("show")) {
+        form.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+}
+
+// PESAN VALIDASI
+function tampilkanPesan(pesan, error = false) {
+    captureMessage.textContent = pesan;
+    captureMessage.classList.toggle("error", error);
+}
+
+
+// =====================================
+// AKTIFKAN KAMERA DAN SENSOR AI
+// =====================================
+
+startCameraBtn.addEventListener("click", async function() {
+
+    try {
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+
+            throw new Error(
+                "Browser tidak mendukung akses kamera."
+            );
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+
+            audio: false
+
+        });
+
+        video.srcObject = cameraStream;
+
+        await video.play();
+
+        video.style.display = "block";
+        cameraPlaceholder.style.display = "none";
+
+        aiFrame.style.display = "block";
+
+        startCameraBtn.disabled = true;
+        captureBtn.disabled = true;
+
+        aiRunning = true;
+        latestAiValid = false;
+
+        aiIndicator.textContent =
+            "MENGHUBUNGKAN SENSOR AI...";
+
+        aiIndicator.style.background = "#126ac4";
+
+        tampilkanPesan(
+            "Kamera aktif. Menghubungkan Face Landmarker dan Hand Landmarker..."
+        );
+
+        jalankanScannerAI();
+
+    } catch (error) {
+
+        tampilkanPesan(
+            "Kamera gagal diaktifkan: " + error.message,
+            true
+        );
+
+        startCameraBtn.disabled = false;
+
+    }
+
+});
+
+// AMBIL FOTO
+captureBtn.addEventListener("click", function() {
+    if (!cameraStream || capturedImages.length >= 3) {
+        return;
+    }
+
+    if (video.readyState < 2) {
+        tampilkanPesan("Kamera belum siap. Tunggu sebentar.", true);
+        return;
+    }
+
+    const context = canvas.getContext("2d");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    canvas.toBlob(function(blob) {
+        if (!blob) {
+            tampilkanPesan("Gagal mengambil foto. Silakan ulangi.", true);
+            return;
+        }
+
+        const nomor = capturedImages.length + 1;
+
+        capturedImages.push(blob);
+
+        const status = document.getElementById(
+            "captureStatus" + nomor
+        );
+
+        status.textContent = "Foto " + nomor + ": Diambil";
+        status.classList.add("success");
+
+        resetCaptureBtn.disabled = false;
+
+        if (capturedImages.length === 3) {
+            captureBtn.disabled = true;
+            submitStudentBtn.disabled = false;
+
+            tampilkanPesan(
+                "3 foto berhasil diambil. Klik Tambahkan Siswa untuk memeriksa dan menyimpan data."
+            );
+        } else {
+            tampilkanPesan(
+                "Foto " + nomor + " berhasil diambil. Silakan ambil foto berikutnya."
+            );
+        }
+
+    }, "image/jpeg", 0.92);
+});
+
+// ULANGI PENGAMBILAN FOTO
+resetCaptureBtn.addEventListener("click", function() {
+    capturedImages = [];
+
+    for (let i = 1; i <= 3; i++) {
+        const status = document.getElementById("captureStatus" + i);
+        status.textContent = "Foto " + i + ": Belum diambil";
+        status.classList.remove("success");
+    }
+
+    captureBtn.disabled = !cameraStream;
+    submitStudentBtn.disabled = true;
+    resetCaptureBtn.disabled = true;
+
+    tampilkanPesan("Semua foto dihapus. Silakan ambil ulang 3 foto wajah.");
+});
+
+// SIMPAN SISWA DAN TIGA FOTO WAJAH
+document.getElementById("formTambahSiswa").addEventListener(
+    "submit",
+    async function(event) {
+        event.preventDefault();
+
+        if (capturedImages.length !== 3) {
+            tampilkanPesan("Silakan ambil 3 foto wajah terlebih dahulu.", true);
+            return;
+        }
+
+        const formData = new FormData(this);
+
+        capturedImages.forEach((blob, index) => {
+            formData.append(
+                "images",
+                blob,
+                "wajah_" + (index + 1) + ".jpg"
+            );
+        });
+
+        submitStudentBtn.disabled = true;
+        submitStudentBtn.textContent = "Memeriksa dan menyimpan...";
+
+        try {
+            const response = await fetch(
+                "{{ url_for('admin_siswa') }}",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                tampilkanPesan(
+                    result.message || "Pendaftaran siswa gagal.",
+                    true
+                );
+
+                submitStudentBtn.disabled = false;
+                submitStudentBtn.innerHTML =
+                    '<i data-lucide="user-plus"></i> Tambahkan Siswa';
+
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            alert(result.message);
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+
+            window.location.reload();
+
+        } catch (error) {
+            tampilkanPesan(
+                "Terjadi kesalahan saat mengirim data. Periksa koneksi dan coba lagi.",
+                true
+            );
+
+            submitStudentBtn.disabled = false;
+            submitStudentBtn.textContent = "Tambahkan Siswa";
+        }
+    }
+);
+
+// HENTIKAN KAMERA SAAT MENINGGALKAN HALAMAN
+window.addEventListener("beforeunload", function() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+    }
+});
+
+// SAAT HALAMAN DIBUKA
+document.addEventListener("DOMContentLoaded", function() {
+    const firstCard = document.querySelector(".class-card");
+
+    if (firstCard) {
+        pilihKelas(firstCard.dataset.classId);
+    }
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+});
+
+</script>
+
+</body>
+</html>

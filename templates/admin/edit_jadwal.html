@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Jadwal - ABSENSI AI SMA X</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #F4F8FC;
+            color: #334155;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            color: #263B53;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: #8493A5;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .form-card {
+            background: white;
+            max-width: 750px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(40, 80, 120, 0.06);
+        }
+
+        .form-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #344B65;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #52657B;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #DCE6EF;
+            border-radius: 9px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            color: #334155;
+            background: #FFFFFF;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #78BCE8;
+            box-shadow: 0 0 0 3px rgba(120, 188, 232, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-save {
+            background: #65A9DC;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #438FC9;
+        }
+
+        .btn-cancel {
+            background: #EDF2F7;
+            color: #64748B;
+        }
+
+        .btn-cancel:hover {
+            background: #E2E8F0;
+        }
+
+        .flash-message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            background: #FDECEC;
+            color: #C24141;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>Edit Jadwal Pelajaran</h1>
+            <p>Perbarui informasi jadwal pelajaran Guru dan kelas.</p>
+        </div>
+
+        <div class="form-card">
+
+            <div class="form-title">
+                Formulir Edit Jadwal
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <div class="form-group">
+                    <label>Nama Guru</label>
+                    <select name="guru_id" required>
+                        <option value="">Pilih Guru</option>
+
+                        {% for guru in daftar_guru %}
+                            <option value="{{ guru.id }}"
+                                {% if guru.id == jadwal.guru_id %}selected{% endif %}>
+                                {{ guru.nama }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Kelas</label>
+                    <select name="kelas_id" required>
+                        <option value="">Pilih Kelas</option>
+
+                        {% for kelas in daftar_kelas %}
+                            <option value="{{ kelas.id }}"
+                                {% if kelas.id == jadwal.kelas_id %}selected{% endif %}>
+                                {{ kelas.nama_kelas }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Mata Pelajaran</label>
+                    <input
+                        type="text"
+                        name="mata_pelajaran"
+                        value="{{ jadwal.mata_pelajaran }}"
+                        placeholder="Masukkan mata pelajaran"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>Hari</label>
+                    <select name="hari" required>
+                        {% for hari in daftar_hari %}
+                            <option value="{{ hari }}"
+                                {% if hari == jadwal.hari %}selected{% endif %}>
+                                {{ hari }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label>Jam Mulai</label>
+                        <input
+                            type="time"
+                            name="jam_mulai"
+                            value="{{ jadwal.jam_mulai }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jam Selesai</label>
+                        <input
+                            type="time"
+                            name="jam_selesai"
+                            value="{{ jadwal.jam_selesai }}"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button type="submit" class="btn btn-save">
+                        Simpan Perubahan
+                    </button>
+
+                    <a href="{{ url_for('admin_jadwal') }}"
+                       class="btn btn-cancel">
+                        Kembali
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

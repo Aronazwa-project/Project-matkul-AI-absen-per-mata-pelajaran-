@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Absensi - Admin SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .report-content {
+            padding-bottom: 35px;
+        }
+
+        .report-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .report-heading h2 {
+            color: #263445;
+            font-size: 25px;
+            margin: 0 0 6px;
+        }
+
+        .report-heading p {
+            color: #7b8794;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .period-card,
+        .calendar-card,
+        .summary-card,
+        .class-card {
+            background: #fff;
+            border: 1px solid #e7edf3;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(30, 55, 80, .04);
+        }
+
+        .period-card {
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .period-card h3,
+        .calendar-card h3,
+        .class-card h3 {
+            margin: 0;
+            color: #344054;
+            font-size: 16px;
+        }
+
+        .period-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .period-btn {
+            border: 1px solid #dce5ed;
+            background: #fff;
+            color: #526171;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .period-btn.active,
+        .period-btn:hover {
+            background: #e7f4fc;
+            color: #2879aa;
+            border-color: #a7d8f0;
+        }
+
+        .calendar-wrap {
+            display: none;
+            margin-top: 20px;
+            max-width: 390px;
+        }
+
+        .calendar-wrap.show {
+            display: block;
+        }
+
+        .calendar-card {
+            padding: 18px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .calendar-header strong {
+            color: #344054;
+            font-size: 15px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 7px;
+        }
+
+        .calendar-nav a {
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f7fb;
+            color: #347da8;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .calendar-day-name {
+            color: #8492a0;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 0;
+        }
+
+        .calendar-date {
+            min-height: 38px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #475467;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .calendar-date:hover {
+            background: #edf6fc;
+        }
+
+        .calendar-date.today {
+            border: 1px solid #9acde9;
+        }
+
+        .calendar-date.selected {
+            background: #bfe4f7;
+            color: #155d87;
+            font-weight: 700;
+        }
+
+        .calendar-date.has-activity::after {
+            content: "";
+            position: absolute;
+            bottom: 3px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #3188bd;
+        }
+
+        .calendar-date.empty {
+            pointer-events: none;
+        }
+
+        .calendar-legend {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 15px;
+            font-size: 11px;
+            color: #8492a0;
+        }
+
+        .legend-dot {
+            width: 7px;
+            height: 7px;
+            background: #3188bd;
+            border-radius: 50%;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .summary-icon {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            flex-shrink: 0;
+        }
+
+        .summary-icon svg {
+            width: 23px;
+            height: 23px;
+        }
+
+        .summary-icon.blue {
+            background: #e8f4fc;
+            color: #3985b4;
+        }
+
+        .summary-icon.green {
+            background: #e8f6ed;
+            color: #369768;
+        }
+
+        .summary-icon.orange {
+            background: #fff3e4;
+            color: #d38b35;
+        }
+
+        .summary-icon.red {
+            background: #fdeeee;
+            color: #d15b5b;
+        }
+
+        .summary-card p {
+            margin: 0 0 5px;
+            color: #7b8794;
+            font-size: 12px;
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            color: #344054;
+            font-size: 25px;
+        }
+
+        .class-card {
+            padding: 22px;
+        }
+
+        .class-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .selected-date-label {
+            color: #8492a0;
+            font-size: 12px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .report-table th {
+            text-align: left;
+            background: #f5f8fb;
+            color: #687789;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 14px 13px;
+            white-space: nowrap;
+        }
+
+        .report-table td {
+            padding: 15px 13px;
+            border-bottom: 1px solid #edf0f3;
+            color: #475467;
+            font-size: 13px;
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .class-name {
+            font-weight: 700;
+            color: #344054 !important;
+        }
+
+        .detail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            background: #e8f4fc;
+            color: #2879aa;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .detail-btn:hover {
+            background: #d7ebf8;
+        }
+
+        .detail-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .empty-state {
+            padding: 35px 15px;
+            text-align: center;
+            color: #8995a3;
+            font-size: 13px;
+        }
+
+        .empty-state svg {
+            width: 35px;
+            height: 35px;
+            margin-bottom: 10px;
+            color: #a7bdce;
+        }
+
+        @media (max-width: 1000px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .report-heading {
+                align-items: flex-start;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 9px;
+            }
+
+            .summary-card {
+                padding: 13px;
+                gap: 9px;
+            }
+
+            .summary-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .summary-card h3 {
+                font-size: 20px;
+            }
+
+            .summary-card p {
+                font-size: 10px;
+            }
+
+            .class-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content report-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Laporan Absensi</h1>
+                <p>Rekap kehadiran seluruh siswa SMA X</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="report-heading">
+            <div>
+                <h2>Laporan Absensi</h2>
+                <p>Pantau kehadiran siswa berdasarkan tanggal.</p>
+            </div>
+        </div>
+
+        <!-- PILIH PERIODE -->
+        <section class="period-card">
+
+            <h3>Periode Laporan</h3>
+
+            <div class="period-options">
+
+                <a href="{{ url_for('admin_laporan') }}"
+                   class="period-btn {% if not tanggal_pilihan %}active{% endif %}">
+                    Hari Ini
+                </a>
+
+                <button type="button"
+                        class="period-btn {% if tanggal_pilihan %}active{% endif %}"
+                        id="toggleCalendar">
+                    <i data-lucide="calendar-days"
+                       style="width:15px;height:15px;vertical-align:middle"></i>
+                    Pilih Tanggal
+                </button>
+
+            </div>
+
+            <!-- KALENDER -->
+            <div class="calendar-wrap {% if tanggal_pilihan %}show{% endif %}"
+                 id="calendarWrap">
+
+                <div class="calendar-card">
+
+                    <div class="calendar-header">
+
+                        <strong>{{ nama_bulan }} {{ tahun_kalender }}</strong>
+
+                        <div class="calendar-nav">
+                            <a href="{{ url_for('admin_laporan', bulan=bulan_sebelumnya, tahun=tahun_sebelumnya) }}">
+                                <i data-lucide="chevron-left"></i>
+                            </a>
+
+                            <a href="{{ url_for('admin_laporan', bulan=bulan_berikutnya, tahun=tahun_berikutnya) }}">
+                                <i data-lucide="chevron-right"></i>
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <div class="calendar-grid">
+
+                        {% for hari in ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] %}
+                            <div class="calendar-day-name">{{ hari }}</div>
+                        {% endfor %}
+
+                        {% for minggu in kalender %}
+                            {% for tanggal in minggu %}
+
+                                {% if tanggal == 0 %}
+                                    <div class="calendar-date empty"></div>
+                                {% else %}
+
+                                    {% set tanggal_format = '%04d-%02d-%02d'|format(tahun_kalender, bulan_kalender, tanggal) %}
+
+                                    <a href="{{ url_for('admin_laporan', tanggal=tanggal_format) }}"
+                                       class="calendar-date
+                                       {% if tanggal_format == tanggal_terpilih|string %}selected{% endif %}
+                                       {% if tanggal_format == hari_ini|string %}today{% endif %}
+                                       {% if tanggal_format in aktivitas_tanggal %}has-activity{% endif %}">
+                                        {{ tanggal }}
+                                    </a>
+
+                                {% endif %}
+
+                            {% endfor %}
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="calendar-legend">
+                        <span class="legend-dot"></span>
+                        Terdapat aktivitas absensi
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RINGKASAN KEHADIRAN -->
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-icon blue">
+                    <i data-lucide="users"></i>
+                </div>
+                <div>
+                    <p>Total Siswa</p>
+                    <h3>{{ total_siswa }}</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon green">
+                    <i data-lucide="user-check"></i>
+                </div>
+                <div>
+                    <p>Hadir</p>
+                    <h3>{{ total_hadir }}</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon orange">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div>
+                    <p>Belum Lengkap</p>
+                    <h3>{{ total_belum_lengkap }}</h3>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon red">
+                    <i data-lucide="user-x"></i>
+                </div>
+                <div>
+                    <p>Tidak Hadir</p>
+                    <h3>{{ total_tidak_hadir }}</h3>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- REKAP PER KELAS -->
+        <section class="class-card">
+
+            <div class="class-card-header">
+                <h3>Rekap Kehadiran per Kelas</h3>
+
+                <span class="selected-date-label">
+                    {{ tanggal_label }}
+                </span>
+            </div>
+
+            <div class="table-wrap">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Kelas</th>
+                            <th>Total Siswa</th>
+                            <th>Hadir</th>
+                            <th>Belum Lengkap</th>
+                            <th>Tidak Hadir</th>
+                            <th>Persentase</th>
+                            <th>Detail</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in rekap_kelas %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td class="class-name">
+                                {{ item.nama_kelas }}
+                            </td>
+
+                            <td>{{ item.total_siswa }}</td>
+                            <td>{{ item.hadir }}</td>
+                            <td>{{ item.belum_lengkap }}</td>
+                            <td>{{ item.tidak_hadir }}</td>
+
+                            <td>
+                                <strong>{{ item.persentase }}%</strong>
+                            </td>
+
+                            <td>
+                                <a class="detail-btn"
+                                   href="{{ url_for('admin_detail_laporan_kelas', kelas_id=item.kelas_id, tanggal=tanggal_terpilih) }}">
+                                    Detail
+                                    <i data-lucide="arrow-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i data-lucide="calendar-x"></i>
+                                    <p>Belum ada aktivitas absensi pada tanggal ini.</p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    lucide.createIcons();
+
+    const toggleCalendar = document.getElementById("toggleCalendar");
+    const calendarWrap = document.getElementById("calendarWrap");
+
+    toggleCalendar.addEventListener("click", function () {
+        calendarWrap.classList.toggle("show");
+    });
+</script>
+
+</body>
+</html>

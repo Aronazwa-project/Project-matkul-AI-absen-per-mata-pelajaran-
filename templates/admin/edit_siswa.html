@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Siswa - Absensi AI SMA X</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+            <a href="/admin/dashboard" class="menu-item">Dashboard</a>
+            <a href="/admin/siswa" class="menu-item active">Data Siswa</a>
+            <a href="/admin/kelas" class="menu-item">Data Kelas</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">Keluar</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Edit Data Siswa</h1>
+                <p>Perbarui informasi siswa SMA X</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="section">
+            <div class="stat-card">
+
+                <form method="POST">
+
+                    <div class="form-group">
+                        <label>NIS</label>
+                        <input
+                            type="text"
+                            name="nis"
+                            value="{{ siswa.nis }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nama Siswa</label>
+                        <input
+                            type="text"
+                            name="nama"
+                            value="{{ siswa.nama }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kelas</label>
+                        <select name="kelas_id" required>
+                            {% for kelas in daftar_kelas %}
+                                <option
+                                    value="{{ kelas.id }}"
+                                    {% if kelas.id == siswa.kelas_id %}selected{% endif %}
+                                >
+                                    {{ kelas.nama_kelas }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Simpan Perubahan
+                    </button>
+
+                    <a href="{{ url_for('admin_siswa') }}">
+                        Kembali
+                    </a>
+
+                </form>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

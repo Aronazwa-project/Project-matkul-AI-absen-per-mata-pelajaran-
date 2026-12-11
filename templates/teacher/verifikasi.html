@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Absensi - SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .main-content {
+            padding: 30px;
+            background: #f1f6fb;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #294d6b;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #8295a7;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .info-label {
+            color: #8295a7;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            color: #405b75;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #e7f3fb;
+            color: #39799f;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5edf4;
+            color: #405b75;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff1dc;
+            color: #c47a1a;
+        }
+
+        .verified {
+            background: #def5e8;
+            color: #198754;
+        }
+
+        .incomplete {
+            background: #ffe8e8;
+            color: #cf4545;
+        }
+
+        .btn-verify {
+            background: #5ba9dc;
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-verify:hover {
+            background: #398fc8;
+        }
+
+        .btn-verify:disabled {
+            background: #aebdca;
+            cursor: not-allowed;
+        }
+
+        .flash {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 15px;
+            background: #e8f4fc;
+            color: #39799f;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: #8295a7;
+        }
+
+        @media (max-width: 750px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+            <p style="padding:15px 20px; color:#8a9aaa;">
+                MENU GURU
+            </p>
+
+            <a href="/guru/dashboard" class="menu-item">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            <a href="/guru/jadwal" class="menu-item">
+                ◷ &nbsp; Jadwal Mengajar
+            </a>
+
+            <a href="/guru/absensi" class="menu-item active">
+                ♙ &nbsp; Absensi Siswa
+            </a>
+
+            <a href="#" class="menu-item">
+                ▧ &nbsp; Laporan Absensi
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                Keluar
+            </a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <h1>Verifikasi Absensi</h1>
+            <p>
+                Periksa dan verifikasi kehadiran siswa
+                pada sesi pelajaran.
+            </p>
+        </header>
+
+
+        <!-- INFORMASI SESI -->
+        <section class="content-card">
+
+            <h2 style="color:#294d6b; margin-bottom:20px;">
+                Informasi Pelajaran
+            </h2>
+
+            <div class="info-grid">
+
+                <div>
+                    <div class="info-label">Mata Pelajaran</div>
+                    <div class="info-value">
+                        {{ jadwal.mata_pelajaran }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Kelas</div>
+                    <div class="info-value">
+                        {{ kelas.nama_kelas }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Tanggal</div>
+                    <div class="info-value">
+                        {{ sesi.tanggal.strftime('%d-%m-%Y') }}
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PESAN FLASH -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <!-- TABEL ABSENSI -->
+        <section class="content-card">
+
+            <h2 style="color:#294d6b; margin-bottom:20px;">
+                Daftar Kehadiran Siswa
+            </h2>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Siswa</th>
+                            <th>NIS</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+                            <th>Verifikasi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for absensi, siswa in daftar_absensi %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ siswa.nama }}</td>
+
+                            <td>{{ siswa.nis }}</td>
+
+                            <td>
+                                {% if absensi.waktu_masuk %}
+                                    {{ absensi.waktu_masuk.strftime('%H:%M:%S') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if absensi.waktu_keluar %}
+                                    {{ absensi.waktu_keluar.strftime('%H:%M:%S') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if absensi.diverifikasi %}
+                                    <span class="status verified">
+                                        Terverifikasi
+                                    </span>
+
+                                {% elif not absensi.waktu_keluar %}
+                                    <span class="status incomplete">
+                                        Belum Check-out
+                                    </span>
+
+                                {% else %}
+                                    <span class="status pending">
+                                        Menunggu Verifikasi
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if absensi.diverifikasi %}
+
+                                    <span class="status verified">
+                                        Sudah Disahkan
+                                    </span>
+
+                                {% elif absensi.waktu_masuk and absensi.waktu_keluar %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('verifikasi_absensi', sesi_id=sesi.id) }}"
+                                          onsubmit="return confirm('Verifikasi kehadiran {{ siswa.nama }}?')">
+
+                                        <input type="hidden"
+                                               name="absensi_id"
+                                               value="{{ absensi.id }}">
+
+                                        <button type="submit"
+                                                class="btn-verify">
+                                            Verifikasi
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <button class="btn-verify" disabled>
+                                        Belum Lengkap
+                                    </button>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <h3>Belum Ada Data Absensi</h3>
+                                    <p>
+                                        Belum ada siswa yang melakukan
+                                        absensi pada sesi ini.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="content-card"
+                 style="background:#e8f4fc; color:#39799f;">
+
+            <h3>Informasi Verifikasi</h3>
+
+            <p style="margin-top:10px;">
+                Guru hanya dapat mengesahkan absensi apabila
+                siswa sudah melakukan Check-in dan Check-out.
+                Siswa yang belum melakukan Check-out akan
+                ditandai untuk pemeriksaan lebih lanjut.
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

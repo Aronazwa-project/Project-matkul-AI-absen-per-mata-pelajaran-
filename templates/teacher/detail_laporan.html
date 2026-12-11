@@ -1,0 +1,835 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detail Laporan Absensi - SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .detail-heading {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .heading-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: #e2f1ff;
+            color: #1688ed;
+        }
+
+        .detail-heading h1 {
+            color: #172b50;
+            font-size: 25px;
+        }
+
+        .detail-heading p {
+            color: #8292a7;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 17px;
+            background: white;
+            border: 1px solid #69aafa;
+            color: #176dcc;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .session-info {
+            background: white;
+            border: 1px solid #e1eaf5;
+            border-radius: 15px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(30,70,120,.05);
+        }
+
+        .info-item {
+            border-right: 1px solid #e4ebf4;
+            padding-right: 10px;
+        }
+
+        .info-item:last-child {
+            border-right: none;
+        }
+
+        .info-item p {
+            color: #8492a6;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .info-item strong {
+            color: #172b50;
+            font-size: 15px;
+        }
+
+        .summary-box {
+            background: white;
+            border: 1px solid #e1eaf5;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1.3fr repeat(4, 1fr);
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(30,70,120,.05);
+        }
+
+        .summary-title h3 {
+            color: #172b50;
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
+        .summary-title p {
+            color: #8492a6;
+            font-size: 12px;
+        }
+
+        .summary-card {
+            padding: 12px;
+            background: #f7faff;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .summary-card p {
+            color: #65768c;
+            font-size: 12px;
+        }
+
+        .summary-card h2 {
+            font-size: 25px;
+            color: #172b50;
+            margin-top: 7px;
+        }
+
+        .summary-card.hadir {
+            background: #eaf9f0;
+        }
+
+        .summary-card.hadir h2 {
+            color: #249b62;
+        }
+
+        .summary-card.belum {
+            background: #fff5e5;
+        }
+
+        .summary-card.belum h2 {
+            color: #d99124;
+        }
+
+        .summary-card.tidak {
+            background: #fff0f0;
+        }
+
+        .summary-card.tidak h2 {
+            color: #e64d4d;
+        }
+
+        .report-box {
+            background: white;
+            border: 1px solid #e1eaf5;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(30,70,120,.05);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border: 1px solid #d6e1ef;
+            border-radius: 9px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 13px;
+            top: 12px;
+            color: #66809e;
+        }
+
+        .toolbar select {
+            padding: 12px;
+            border: 1px solid #d6e1ef;
+            border-radius: 9px;
+            color: #344563;
+            background: white;
+            min-width: 145px;
+        }
+
+        .export-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #0878e8;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            background: #edf4fd;
+            color: #344563;
+            font-size: 12px;
+            padding: 13px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .report-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8eef6;
+            color: #344563;
+            font-size: 12px;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #172b50 !important;
+        }
+
+        .attendance-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-hadir {
+            background: #e2f7eb;
+            color: #18834f;
+        }
+
+        .badge-belum {
+            background: #fff0d9;
+            color: #bd7919;
+        }
+
+        .badge-tidak {
+            background: #ffe5e5;
+            color: #d43e3e;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pagination p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .page-buttons {
+            display: flex;
+            gap: 7px;
+        }
+
+        .page-buttons button {
+            border: 1px solid #d4e1f1;
+            background: white;
+            color: #344563;
+            padding: 9px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .page-buttons button.active {
+            background: #0878e8;
+            color: white;
+            border-color: #0878e8;
+        }
+
+        .page-buttons button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #8492a6;
+        }
+
+        @media(max-width: 1100px) {
+            .session-info {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .summary-box {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            .session-info {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary-box {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .detail-heading h1 {
+                font-size: 20px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar select,
+            .export-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+            <p style="padding:15px 20px;color:#8a9aaa;">
+                MENU GURU
+            </p>
+
+            <a href="/guru/dashboard" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+
+            <a href="/guru/jadwal" class="menu-item">
+                <i data-lucide="calendar-days"></i>
+                Jadwal Mengajar
+            </a>
+
+            <a href="/guru/absensi" class="menu-item">
+                <i data-lucide="scan-face"></i>
+                Absensi Siswa
+            </a>
+
+            <a href="{{ url_for('guru_laporan') }}" class="menu-item active">
+                <i data-lucide="chart-column"></i>
+                Laporan Absensi
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                <i data-lucide="log-out"></i>
+                Keluar
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Detail Laporan Absensi</h1>
+                <p>Rincian kehadiran siswa pada satu sesi pelajaran.</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">G</div>
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Guru</small>
+                </div>
+            </div>
+
+        </header>
+
+        <a href="{{ url_for('guru_laporan', tanggal=sesi.tanggal.isoformat()) }}"
+           class="back-button">
+            <i data-lucide="arrow-left"></i>
+            Riwayat Sesi Mengajar
+        </a>
+
+        <!-- INFORMASI SESI -->
+        <section class="session-info">
+
+            <div class="info-item">
+                <p>Tanggal</p>
+                <strong>
+                    {{ sesi.tanggal.strftime('%d %b %Y') }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <p>Waktu</p>
+                <strong>
+                    {{ data_sesi.jam_mulai|string|truncate(5, True, '') }}
+                    -
+                    {{ data_sesi.jam_selesai|string|truncate(5, True, '') }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <p>Mata Pelajaran</p>
+                <strong>{{ data_sesi.mata_pelajaran }}</strong>
+            </div>
+
+            <div class="info-item">
+                <p>Kelas</p>
+                <strong>
+                    {{ kelas.nama_kelas if kelas else '-' }}
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <p>Guru</p>
+                <strong>{{ data_sesi.nama_guru }}</strong>
+            </div>
+
+            <div class="info-item">
+                <p>Status Sesi</p>
+
+                {% if sesi.status == 'Selesai' %}
+                    <span class="attendance-badge badge-hadir">
+                        Selesai
+                    </span>
+                {% else %}
+                    <span class="attendance-badge badge-belum">
+                        {{ sesi.status or '-' }}
+                    </span>
+                {% endif %}
+            </div>
+
+        </section>
+
+        <!-- RINGKASAN -->
+        <section class="summary-box">
+
+            <div class="summary-title">
+                <h3>Ringkasan Sesi Ini</h3>
+                <p>
+                    Rekap kehadiran untuk sesi
+                    <strong>{{ data_sesi.mata_pelajaran }}</strong>.
+                </p>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Siswa</p>
+                <h2>{{ total_siswa }}</h2>
+            </div>
+
+            <div class="summary-card hadir">
+                <p>Hadir</p>
+                <h2>{{ total_hadir }}</h2>
+            </div>
+
+            <div class="summary-card belum">
+                <p>Belum Lengkap</p>
+                <h2>{{ total_belum_lengkap }}</h2>
+            </div>
+
+            <div class="summary-card tidak">
+                <p>Tidak Hadir</p>
+                <h2>{{ total_tidak_hadir }}</h2>
+            </div>
+
+        </section>
+
+        <!-- TABEL SISWA -->
+        <section class="report-box">
+
+            <div class="toolbar">
+
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input
+                        type="text"
+                        id="searchStudent"
+                        placeholder="Cari nama siswa atau NIS..."
+                    >
+                </div>
+
+                <select id="filterStatus">
+                    <option value="">Semua Status</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Belum Lengkap">Belum Lengkap</option>
+                    <option value="Tidak Hadir">Tidak Hadir</option>
+                </select>
+
+                <select id="sortStudent">
+                    <option value="nomor">Urutkan: No. Absen</option>
+                    <option value="nama">Urutkan: Nama A-Z</option>
+                    <option value="nama_desc">Urutkan: Nama Z-A</option>
+                </select>
+
+                <button class="export-button" onclick="exportLaporan()">
+                    <i data-lucide="download"></i>
+                    Export Laporan
+                </button>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Siswa</th>
+                            <th>NIS</th>
+                            <th>Status Kehadiran</th>
+                            <th>Jam Absen</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable">
+
+                        {% for item in detail_siswa %}
+
+                        <tr
+                            data-name="{{ item.siswa.nama|lower }}"
+                            data-nis="{{ item.siswa.nis }}"
+                            data-status="{{ item.status }}"
+                        >
+
+                            <td>{{ loop.index }}</td>
+
+                            <td class="student-name">
+                                {{ item.siswa.nama }}
+                            </td>
+
+                            <td>{{ item.siswa.nis }}</td>
+
+                            <td>
+                                {% if item.status == 'Hadir' %}
+                                    <span class="attendance-badge badge-hadir">
+                                        ✓ Hadir
+                                    </span>
+                                {% elif item.status == 'Belum Lengkap' %}
+                                    <span class="attendance-badge badge-belum">
+                                        ! Belum Lengkap
+                                    </span>
+                                {% else %}
+                                    <span class="attendance-badge badge-tidak">
+                                        ✕ Tidak Hadir
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.jam_absen }}</td>
+
+                            <td>{{ item.keterangan }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div id="emptyMessage" class="empty-state"
+                     style="display:none;">
+                    Tidak ada data siswa yang sesuai.
+                </div>
+
+            </div>
+
+            <div class="pagination">
+
+                <p id="pageInfo">Menampilkan data siswa</p>
+
+                <div class="page-buttons" id="pageButtons"></div>
+
+            </div>
+
+        </section>
+
+        <footer style="margin-top:25px;color:#8492a6;font-size:12px;">
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    lucide.createIcons();
+
+    const allRows = Array.from(
+        document.querySelectorAll("#studentTable tr")
+    );
+
+    const searchInput = document.getElementById("searchStudent");
+    const filterStatus = document.getElementById("filterStatus");
+    const sortStudent = document.getElementById("sortStudent");
+
+    const pageInfo = document.getElementById("pageInfo");
+    const pageButtons = document.getElementById("pageButtons");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    const perPage = 10;
+    let currentPage = 1;
+    let filteredRows = [...allRows];
+
+    function updateTable() {
+
+        const keyword = searchInput.value.toLowerCase().trim();
+        const status = filterStatus.value;
+        const sort = sortStudent.value;
+
+        filteredRows = allRows.filter(row => {
+
+            const nama = row.dataset.name;
+            const nis = row.dataset.nis;
+            const rowStatus = row.dataset.status;
+
+            const cocokCari =
+                nama.includes(keyword) ||
+                nis.includes(keyword);
+
+            const cocokStatus =
+                !status || rowStatus === status;
+
+            return cocokCari && cocokStatus;
+        });
+
+        if (sort === "nama") {
+            filteredRows.sort((a, b) =>
+                a.dataset.name.localeCompare(b.dataset.name)
+            );
+        }
+
+        if (sort === "nama_desc") {
+            filteredRows.sort((a, b) =>
+                b.dataset.name.localeCompare(a.dataset.name)
+            );
+        }
+
+        currentPage = 1;
+        renderTable();
+    }
+
+    function renderTable() {
+
+        allRows.forEach(row => {
+            row.style.display = "none";
+        });
+
+        const total = filteredRows.length;
+        const totalPages = Math.ceil(total / perPage);
+
+        if (totalPages > 0 && currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * perPage;
+        const end = Math.min(start + perPage, total);
+
+        filteredRows.slice(start, end).forEach(row => {
+            row.style.display = "";
+        });
+
+        emptyMessage.style.display =
+            total === 0 ? "block" : "none";
+
+        pageInfo.textContent = total === 0
+            ? "Tidak ada data siswa"
+            : `Menampilkan ${start + 1} - ${end} dari ${total} siswa`;
+
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+
+        pageButtons.innerHTML = "";
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+        const previous = document.createElement("button");
+        previous.textContent = "Sebelumnya";
+        previous.disabled = currentPage === 1;
+
+        previous.onclick = () => {
+            currentPage--;
+            renderTable();
+        };
+
+        pageButtons.appendChild(previous);
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            const button = document.createElement("button");
+
+            button.textContent = i;
+
+            if (i === currentPage) {
+                button.classList.add("active");
+            }
+
+            button.onclick = () => {
+                currentPage = i;
+                renderTable();
+            };
+
+            pageButtons.appendChild(button);
+        }
+
+        const next = document.createElement("button");
+        next.textContent = "Selanjutnya";
+        next.disabled = currentPage === totalPages;
+
+        next.onclick = () => {
+            currentPage++;
+            renderTable();
+        };
+
+        pageButtons.appendChild(next);
+    }
+
+    searchInput.addEventListener("input", updateTable);
+    filterStatus.addEventListener("change", updateTable);
+    sortStudent.addEventListener("change", updateTable);
+
+    function exportLaporan() {
+
+        const headers = [
+            "No",
+            "Nama Siswa",
+            "NIS",
+            "Status Kehadiran",
+            "Jam Absen",
+            "Keterangan"
+        ];
+
+        const csvRows = [headers];
+
+        filteredRows.forEach((row, index) => {
+
+            const cells = Array.from(
+                row.querySelectorAll("td")
+            );
+
+            csvRows.push([
+                index + 1,
+                cells[1].innerText.trim(),
+                cells[2].innerText.trim(),
+                row.dataset.status,
+                cells[4].innerText.trim(),
+                cells[5].innerText.trim()
+            ]);
+        });
+
+        const csv = csvRows.map(row =>
+            row.map(value =>
+                '"' + String(value).replace(/"/g, '""') + '"'
+            ).join(",")
+        ).join("\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Laporan_Absensi_Guru.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+    }
+
+    updateTable();
+</script>
+
+</body>
+</html>

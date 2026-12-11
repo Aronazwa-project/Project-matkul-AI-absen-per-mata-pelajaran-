@@ -1,0 +1,994 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jadwal Pelajaran - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* =================================
+           KONTEN
+        ================================= */
+
+        .main-content {
+            padding: 30px;
+            background: #F2F6FA;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            color: #294D6B;
+            margin-bottom: 6px;
+        }
+
+        .topbar p {
+            color: #8996A5;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section h2 {
+            color: #294D6B;
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        /* =================================
+           FORM TAMBAH JADWAL
+        ================================= */
+
+        .content-card {
+            background: #FFFFFF;
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 5px 18px rgba(65, 113, 150, 0.06);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            color: #405B75;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 15px;
+            border: 1px solid #D4E0EB;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #FFFFFF;
+            color: #405B75;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #70BCE8;
+            box-shadow: 0 0 0 3px rgba(112, 188, 232, 0.12);
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: #5BA9DC;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 20px;
+            margin-top: 22px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #398FC8;
+            transform: translateY(-2px);
+        }
+
+        .btn-submit svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* =================================
+           NOTIFIKASI
+        ================================= */
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #E0F5E9;
+            color: #187746;
+        }
+
+        .alert-error {
+            background: #FFE6E6;
+            color: #B42318;
+        }
+
+        /* =================================
+           PENCARIAN GURU
+        ================================= */
+
+        .teacher-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .teacher-toolbar p {
+            color: #8996A5;
+            font-size: 13px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 280px;
+            max-width: 100%;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #8CA0B2;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border: 1px solid #DCE6EF;
+            border-radius: 11px;
+            outline: none;
+            font-size: 13px;
+            background: #FFFFFF;
+        }
+
+        .search-box input:focus {
+            border-color: #83C5E8;
+        }
+
+        /* =================================
+           GRID KARTU GURU
+        ================================= */
+
+        .teacher-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .teacher-card {
+            min-width: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #D8EAF7;
+            background: linear-gradient(
+                145deg,
+                #F5FAFF 0%,
+                #E7F3FC 100%
+            );
+            box-shadow:
+                0 5px 15px rgba(65, 113, 150, 0.07),
+                0 2px 5px rgba(65, 113, 150, 0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .teacher-card:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                0 12px 25px rgba(65, 113, 150, 0.13),
+                0 4px 10px rgba(65, 113, 150, 0.06);
+        }
+
+        .teacher-card:nth-child(3n + 2) {
+            background: linear-gradient(
+                145deg,
+                #FAF8FF 0%,
+                #EEE9FA 100%
+            );
+            border-color: #E2D9F2;
+        }
+
+        .teacher-card:nth-child(3n) {
+            background: linear-gradient(
+                145deg,
+                #F5FCF8 0%,
+                #E5F4EC 100%
+            );
+            border-color: #D5EBDD;
+        }
+
+        .teacher-summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 22px;
+        }
+
+        .teacher-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .teacher-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .teacher-avatar {
+            width: 49px;
+            height: 49px;
+            min-width: 49px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(65, 113, 150, 0.10);
+        }
+
+        .teacher-avatar svg {
+            width: 25px;
+            height: 25px;
+            color: #398FC8;
+        }
+
+        .teacher-card:nth-child(3n + 2) .teacher-avatar svg {
+            color: #806BB1;
+        }
+
+        .teacher-card:nth-child(3n) .teacher-avatar svg {
+            color: #559B78;
+        }
+
+        .teacher-identity {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .teacher-identity h3 {
+            font-size: 17px;
+            color: #294D6B;
+            margin-bottom: 5px;
+        }
+
+        .teacher-identity p {
+            color: #8293A3;
+            font-size: 12px;
+        }
+
+        .schedule-count {
+            background: rgba(255,255,255,0.85);
+            color: #398FC8;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .teacher-card:nth-child(3n + 2) .schedule-count {
+            color: #806BB1;
+        }
+
+        .teacher-card:nth-child(3n) .schedule-count {
+            color: #559B78;
+        }
+
+        .teacher-divider {
+            height: 1px;
+            background: rgba(100, 140, 170, 0.18);
+            margin: 17px 0;
+        }
+
+        .teacher-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .teacher-info span {
+            color: #7890A4;
+        }
+
+        .teacher-info strong {
+            color: #405B75;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .teacher-action {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255,255,255,0.9);
+            color: #398FC8;
+            border-radius: 10px;
+            padding: 11px;
+            margin-top: 17px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .teacher-action svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s;
+        }
+
+        .teacher-card[open] .teacher-action svg {
+            transform: rotate(180deg);
+        }
+
+        /* =================================
+           DETAIL JADWAL
+        ================================= */
+
+        .teacher-detail {
+            padding: 0 20px 20px;
+            animation: showDetail 0.25s ease;
+        }
+
+        @keyframes showDetail {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .detail-heading {
+            color: #294D6B;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .schedule-item {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid rgba(210,225,238,0.8);
+            border-radius: 12px;
+            padding: 13px;
+            margin-bottom: 10px;
+        }
+
+        .schedule-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+        }
+
+        .schedule-day {
+            color: #347EAE;
+            background: #E4F3FC;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .schedule-time {
+            color: #526D84;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .schedule-subject {
+            color: #294D6B;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .schedule-class {
+            color: #8996A5;
+            font-size: 11px;
+        }
+
+        /* TOMBOL EDIT DAN HAPUS KECIL */
+
+        .schedule-manage {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 9px;
+        }
+
+        .schedule-manage form {
+            display: inline-flex;
+            margin: 0;
+        }
+
+        .schedule-icon-btn {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s ease;
+        }
+
+        .schedule-icon-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .btn-edit-schedule {
+            background: #E5F2FC;
+            color: #398FC8;
+        }
+
+        .btn-edit-schedule:hover {
+            background: #D1E9FA;
+        }
+
+        .btn-delete-schedule {
+            background: #FDECEC;
+            color: #D9534F;
+        }
+
+        .btn-delete-schedule:hover {
+            background: #FBDADA;
+        }
+
+        .no-schedule {
+            text-align: center;
+            padding: 20px;
+            color: #8996A5;
+            font-size: 13px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 12px;
+        }
+
+        .empty-teachers {
+            grid-column: 1 / -1;
+            text-align: center;
+            background: #FFFFFF;
+            padding: 35px;
+            border-radius: 15px;
+            color: #8996A5;
+            box-shadow: 0 4px 15px rgba(65,113,150,0.05);
+        }
+
+        .empty-teachers svg {
+            width: 35px;
+            height: 35px;
+            margin-bottom: 10px;
+            color: #8CBBD9;
+        }
+
+        .no-search-result {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            color: #8996A5;
+            background: #FFFFFF;
+            border-radius: 13px;
+            margin-top: 15px;
+        }
+
+        /* =================================
+           RESPONSIVE
+        ================================= */
+
+        @media (max-width: 900px) {
+            .teacher-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+
+            .teacher-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    {% include 'admin/_sidebar.html' %}
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Jadwal Pelajaran</h1>
+                <p>Kelola jadwal mengajar Guru SMA X</p>
+            </div>
+        </header>
+
+        <!-- NOTIFIKASI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert
+                        {% if category == 'success' %}
+                            alert-success
+                        {% else %}
+                            alert-error
+                        {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- FORM TAMBAH JADWAL -->
+        <section class="section">
+
+            <h2>Tambah Jadwal Baru</h2>
+
+            <div class="content-card">
+
+                <form method="POST"
+                      action="{{ url_for('admin_jadwal') }}">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="guru_id">Pilih Guru</label>
+
+                            <select name="guru_id" id="guru_id" required>
+                                <option value="">Pilih Guru</option>
+
+                                {% for guru in daftar_guru %}
+                                    <option value="{{ guru.id }}">
+                                        {{ guru.nama }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kelas_id">Pilih Kelas</label>
+
+                            <select name="kelas_id" id="kelas_id" required>
+                                <option value="">Pilih Kelas</option>
+
+                                {% for kelas in daftar_kelas %}
+                                    <option value="{{ kelas.id }}">
+                                        {{ kelas.nama_kelas }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mata_pelajaran">
+                                Mata Pelajaran
+                            </label>
+
+                            <input
+                                type="text"
+                                id="mata_pelajaran"
+                                name="mata_pelajaran"
+                                placeholder="Contoh: Matematika"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hari">Hari</label>
+
+                            <select name="hari" id="hari" required>
+                                <option value="">Pilih Hari</option>
+
+                                {% for hari in daftar_hari %}
+                                    <option value="{{ hari }}">
+                                        {{ hari }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="jam_mulai">Jam Mulai</label>
+
+                            <input
+                                type="time"
+                                id="jam_mulai"
+                                name="jam_mulai"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="jam_selesai">Jam Selesai</label>
+
+                            <input
+                                type="time"
+                                id="jam_selesai"
+                                name="jam_selesai"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <i data-lucide="plus-circle"></i>
+                        Tambahkan Jadwal
+                    </button>
+
+                </form>
+
+            </div>
+        </section>
+
+
+        <!-- DAFTAR GURU -->
+        <section class="section">
+
+            <h2>Daftar Guru</h2>
+
+            <div class="teacher-toolbar">
+                <p>
+                    Pilih kartu guru untuk melihat jadwal mengajarnya.
+                </p>
+
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input
+                        type="text"
+                        id="searchTeacher"
+                        placeholder="Cari nama guru...">
+                </div>
+            </div>
+
+            <div class="teacher-grid" id="teacherGrid">
+
+                {% for guru in daftar_guru %}
+
+                    {% set ns = namespace(count=0, subjects=[]) %}
+
+                    {% for jadwal in daftar_jadwal %}
+                        {% if jadwal.guru_id == guru.id %}
+                            {% set ns.count = ns.count + 1 %}
+
+                            {% if jadwal.mata_pelajaran not in ns.subjects %}
+                                {% set ns.subjects = ns.subjects + [jadwal.mata_pelajaran] %}
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <details class="teacher-card"
+                             data-name="{{ guru.nama|lower }}">
+
+                        <summary class="teacher-summary">
+
+                            <div class="teacher-heading">
+
+                                <div class="teacher-avatar">
+                                    <i data-lucide="user-round"></i>
+                                </div>
+
+                                <div class="teacher-identity">
+                                    <h3>{{ guru.nama }}</h3>
+                                    <p>Guru Mata Pelajaran</p>
+                                </div>
+
+                                <span class="schedule-count">
+                                    {{ ns.count }} Jadwal
+                                </span>
+
+                            </div>
+
+                            <div class="teacher-divider"></div>
+
+                            <div class="teacher-info">
+                                <span>Mata Pelajaran</span>
+                                <strong>
+                                    {% if ns.subjects %}
+                                        {{ ns.subjects|join(', ') }}
+                                    {% else %}
+                                        Belum ada
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                            <div class="teacher-info">
+                                <span>Total Jadwal</span>
+                                <strong>{{ ns.count }} Jadwal</strong>
+                            </div>
+
+                            <div class="teacher-action">
+                                <span>Lihat Jadwal Guru</span>
+                                <i data-lucide="chevron-down"></i>
+                            </div>
+
+                        </summary>
+
+
+                        <!-- DETAIL JADWAL GURU -->
+                        <div class="teacher-detail">
+
+                            <div class="teacher-divider"></div>
+
+                            <div class="detail-heading">
+                                <i data-lucide="calendar-days"
+                                   style="width:15px;height:15px;vertical-align:middle;">
+                                </i>
+                                Jadwal Mengajar {{ guru.nama }}
+                            </div>
+
+                            {% set has_schedule = namespace(value=false) %}
+
+                            <!-- URUTAN HARI SENIN SAMPAI SABTU -->
+                            {% for hari_urut in ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] %}
+
+                                {% set jadwal_hari = namespace(items=[]) %}
+
+                                {% for jadwal in daftar_jadwal %}
+                                    {% if jadwal.guru_id == guru.id and jadwal.hari|lower == hari_urut|lower %}
+                                        {% set jadwal_hari.items = jadwal_hari.items + [jadwal] %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if jadwal_hari.items %}
+                                    {% set has_schedule.value = true %}
+                                {% endif %}
+
+                                <div class="schedule-item">
+
+                                    <div class="schedule-top">
+
+                                        <span class="schedule-day">
+                                            {{ hari_urut }}
+                                        </span>
+
+                                        {% if jadwal_hari.items %}
+                                            <span class="schedule-time">
+                                                {{ jadwal_hari.items|length }} Jadwal
+                                            </span>
+                                        {% else %}
+                                            <span class="schedule-time"
+                                                  style="color:#A0ACB8;">
+                                                -
+                                            </span>
+                                        {% endif %}
+
+                                    </div>
+
+                                    {% if jadwal_hari.items %}
+
+                                        {% for jadwal in jadwal_hari.items %}
+
+                                            <div class="schedule-subject">
+                                                {{ jadwal.mata_pelajaran }}
+                                            </div>
+
+                                            <div class="schedule-class">
+                                                Kelas:
+
+                                                {% for kelas in daftar_kelas %}
+                                                    {% if kelas.id == jadwal.kelas_id %}
+                                                        {{ kelas.nama_kelas }}
+                                                    {% endif %}
+                                                {% endfor %}
+
+                                                &nbsp; | &nbsp;
+
+                                                {{ jadwal.jam_mulai }} - {{ jadwal.jam_selesai }}
+                                            </div>
+
+                                            <!-- TOMBOL EDIT DAN HAPUS -->
+                                            <div class="schedule-manage">
+
+                                                <a href="{{ url_for('edit_jadwal', jadwal_id=jadwal.id) }}"
+                                                   class="schedule-icon-btn btn-edit-schedule"
+                                                   title="Edit jadwal"
+                                                   aria-label="Edit jadwal">
+                                                    <i data-lucide="pencil"></i>
+                                                </a>
+
+                                                <form method="POST"
+                                                      action="{{ url_for('hapus_jadwal', jadwal_id=jadwal.id) }}"
+                                                      onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
+
+                                                    <button type="submit"
+                                                            class="schedule-icon-btn btn-delete-schedule"
+                                                            title="Hapus jadwal"
+                                                            aria-label="Hapus jadwal">
+                                                        <i data-lucide="trash-2"></i>
+                                                    </button>
+
+                                                </form>
+
+                                            </div>
+
+                                            {% if not loop.last %}
+                                                <div style="height:10px;"></div>
+                                            {% endif %}
+
+                                        {% endfor %}
+
+                                    {% else %}
+
+                                        <div class="schedule-subject"
+                                             style="color:#A0ACB8;font-weight:400;">
+                                            -
+                                        </div>
+
+                                        <div class="schedule-class">
+                                            Tidak ada jadwal mengajar
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% endfor %}
+
+                            {% if not has_schedule.value %}
+                                <div style="font-size:12px;color:#8996A5;margin-top:5px;">
+                                    Belum ada jadwal mengajar untuk guru ini.
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+                {% else %}
+
+                    <div class="empty-teachers">
+                        <i data-lucide="users"></i>
+                        <p>Belum ada data guru.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="no-search-result" id="noSearchResult">
+                Guru yang kamu cari tidak ditemukan.
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+    // AKTIFKAN LUCIDE ICON
+    lucide.createIcons();
+
+
+    // PENCARIAN GURU
+    const searchInput = document.getElementById("searchTeacher");
+    const teacherCards = document.querySelectorAll(".teacher-card");
+    const noSearchResult = document.getElementById("noSearchResult");
+
+    searchInput.addEventListener("input", function () {
+
+        const keyword = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        teacherCards.forEach(function(card) {
+
+            const teacherName = card.dataset.name;
+
+            if (teacherName.includes(keyword)) {
+
+                card.style.display = "";
+                visibleCount++;
+
+            } else {
+
+                card.style.display = "none";
+                card.open = false;
+
+            }
+
+        });
+
+        noSearchResult.style.display =
+            visibleCount === 0 ? "block" : "none";
+
+    });
+
+
+    // HANYA SATU KARTU GURU TERBUKA DALAM SATU WAKTU
+    teacherCards.forEach(function(card) {
+
+        card.addEventListener("toggle", function() {
+
+            if (card.open) {
+
+                teacherCards.forEach(function(otherCard) {
+
+                    if (otherCard !== card) {
+                        otherCard.open = false;
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

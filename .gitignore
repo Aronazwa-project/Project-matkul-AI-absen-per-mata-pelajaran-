@@ -1,0 +1,33 @@
+
+# Python virtual environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Database siswa dan absensi
+*.db
+*.sqlite
+*.sqlite3
+database/
+
+# Foto wajah dan dataset pengujian
+test_faces/
+datasets/
+dataset/
+
+# Backup
+*backup*
+*.bak
+
+# Workspace VS Code
+*.code-workspace
+
+# Model AI yang digunakan aplikasi
+
+models/face_occlusion.onnx

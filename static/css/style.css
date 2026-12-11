@@ -1,0 +1,698 @@
+
+/* =========================================
+   ABSENSI AI SMA X - LOGIN PAGE
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    background: #eaf2fa;
+    color: #102b50;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+    background:
+        radial-gradient(circle at 10% 10%, #d8edff 0, transparent 35%),
+        linear-gradient(135deg, #eaf3fc, #dceafa);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 1450px;
+    min-height: 760px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #ffffff;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 25px 65px rgba(20, 53, 91, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+/* =========================================
+   PANEL KIRI
+========================================= */
+
+.login-left {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px 45px;
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(5, 29, 59, 0.78),
+            rgba(7, 43, 83, 0.94)
+        ),
+        url("../images/gedung-sma.jpg");
+
+    background-size: cover;
+    background-position: center;
+}
+
+.left-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 174, 239, 0.18),
+            transparent 45%
+        );
+    pointer-events: none;
+}
+
+.brand-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+}
+
+.login-logo {
+    width: 230px;
+    height: 230px;
+    object-fit: contain;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.25));
+}
+
+.login-left h1 {
+    color: #ffffff;
+    font-size: 48px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+.login-left h1 span {
+    display: block;
+    margin-top: 4px;
+}
+
+.brand-line {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 13px;
+    margin-top: 22px;
+    color: #e0f2ff;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.brand-line span {
+    width: 38px;
+    height: 2px;
+    background: #65caff;
+    border-radius: 5px;
+}
+
+.feature-list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    margin-top: 65px;
+}
+
+.feature-item {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.feature-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #54c9ff;
+}
+
+.feature-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+.feature-item p {
+    color: #f2f8ff;
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.feature-divider {
+    width: 1px;
+    height: 85px;
+    background: rgba(211, 237, 255, 0.38);
+}
+
+.left-bottom-shape {
+    position: absolute;
+    z-index: 1;
+    bottom: -95px;
+    left: -10%;
+    width: 120%;
+    height: 175px;
+    background: linear-gradient(120deg, #0876bd, #164d82);
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-4deg);
+    opacity: 0.85;
+}
+
+.left-footer {
+    position: absolute;
+    z-index: 3;
+    bottom: 25px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    color: #d9edff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+/* =========================================
+   PANEL KANAN
+========================================= */
+
+.login-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 65px 75px;
+    background:
+        radial-gradient(circle at top right, #e7f4ff, transparent 45%),
+        #ffffff;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 530px;
+}
+
+.welcome-label {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #1682c5;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.welcome-heading h2 {
+    color: #102b50;
+    font-size: 43px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+}
+
+.welcome-heading p {
+    color: #72859c;
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+
+/* =========================================
+   FLASH MESSAGE
+========================================= */
+
+.flash-message {
+    margin-top: 25px;
+    margin-bottom: 18px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    background: #edf5ff;
+    color: #174b7d;
+    border: 1px solid #cfe4f8;
+}
+
+.flash-message.success {
+    background: #eaf8ef;
+    color: #207344;
+    border-color: #c5ebd1;
+}
+
+.flash-message.error,
+.flash-message.danger {
+    background: #fff0f0;
+    color: #b52e35;
+    border-color: #f5cccc;
+}
+
+/* =========================================
+   FORM INPUT
+========================================= */
+
+form {
+    margin-top: 38px;
+}
+
+.form-group {
+    margin-bottom: 27px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 11px;
+    color: #173657;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #315d85;
+    pointer-events: none;
+}
+
+.input-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.input-wrapper input {
+    width: 100%;
+    height: 64px;
+    padding: 0 58px;
+    border: 1.5px solid #cbdced;
+    border-radius: 15px;
+    outline: none;
+    background: #edf4fd;
+    color: #173657;
+    font-size: 16px;
+    transition: all 0.25s ease;
+}
+
+.input-wrapper input::placeholder {
+    color: #8a9db3;
+}
+
+.input-wrapper input:focus {
+    background: #ffffff;
+    border-color: #1689d5;
+    box-shadow: 0 0 0 4px rgba(22, 137, 213, 0.12);
+}
+
+/* =========================================
+   TOGGLE PASSWORD
+========================================= */
+
+.toggle-password {
+    position: absolute;
+    right: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border: none;
+    background: transparent;
+    color: #315d85;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.2s ease;
+}
+
+.toggle-password:hover {
+    background: rgba(25, 132, 198, 0.10);
+    color: #0877c9;
+}
+
+.toggle-password svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.login-button {
+    width: 100%;
+    height: 68px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    border: 1px solid #087bd1;
+    border-radius: 15px;
+    background: linear-gradient(110deg, #0877c9, #073f7d);
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(7, 91, 157, 0.22);
+    transition: all 0.25s ease;
+}
+
+.login-button svg {
+    width: 25px;
+    height: 25px;
+}
+
+.login-button:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(110deg, #096db4, #062f65);
+    box-shadow: 0 14px 27px rgba(7, 91, 157, 0.30);
+}
+
+.login-button:active {
+    transform: translateY(0);
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.login-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 48px;
+}
+
+.login-footer span {
+    height: 1.5px;
+    width: 75px;
+    background: #c5d7e8;
+}
+
+.login-footer p {
+    color: #60758e;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .login-container {
+        grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .login-left {
+        padding: 40px 25px;
+    }
+
+    .login-right {
+        padding: 50px 35px;
+    }
+
+    .login-logo {
+        width: 185px;
+        height: 185px;
+    }
+
+    .login-left h1 {
+        font-size: 38px;
+    }
+
+    .feature-list {
+        gap: 12px;
+        margin-top: 45px;
+    }
+
+    .feature-item p {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 720px) {
+
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-container {
+        max-width: 480px;
+        min-height: auto;
+        grid-template-columns: 1fr;
+        border-radius: 20px;
+    }
+
+    .login-left {
+        min-height: 350px;
+        padding: 35px 25px 55px;
+    }
+
+    .login-logo {
+        width: 125px;
+        height: 125px;
+        margin-bottom: 10px;
+    }
+
+    .login-left h1 {
+        font-size: 30px;
+    }
+
+    .brand-line {
+        font-size: 12px;
+        margin-top: 14px;
+    }
+
+    .feature-list {
+        margin-top: 30px;
+        gap: 12px;
+    }
+
+    .feature-icon svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .feature-item p {
+        font-size: 10px;
+    }
+
+    .feature-divider {
+        height: 55px;
+    }
+
+    .left-footer {
+        bottom: 12px;
+        font-size: 9px;
+    }
+
+    .login-right {
+        padding: 40px 25px;
+    }
+
+    .welcome-heading h2 {
+        font-size: 32px;
+    }
+
+    .welcome-heading p {
+        font-size: 14px;
+    }
+
+    .input-wrapper input {
+        height: 56px;
+        font-size: 14px;
+    }
+
+    .login-button {
+        height: 58px;
+        font-size: 18px;
+    }
+
+    .login-footer {
+        margin-top: 35px;
+    }
+}
+
+/* =================================
+   LOGIN FINAL - UKURAN PROPORSIONAL
+================================= */
+
+.login-page {
+    min-height: 100vh;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 610px;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 22px;
+}
+
+/* PANEL KIRI TANPA FOTO GEDUNG */
+
+.login-left {
+    background: linear-gradient(145deg, #193b60, #102b50 75%);
+    padding: 40px 35px;
+}
+
+.brand-content {
+    max-width: 440px;
+}
+
+/* LOGO */
+
+.login-logo {
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    filter: drop-shadow(0 5px 12px rgba(0,0,0,0.2));
+}
+
+.login-left h1 {
+    font-size: 36px;
+    line-height: 1.1;
+}
+
+.brand-line {
+    font-size: 14px;
+    margin-top: 16px;
+}
+
+/* FITUR */
+
+.feature-list {
+    margin-top: 48px;
+    gap: 15px;
+}
+
+.feature-icon svg {
+    width: 38px;
+    height: 38px;
+}
+
+.feature-item p {
+    font-size: 13px;
+}
+
+/* PANEL KANAN */
+
+.login-right {
+    padding: 45px 55px;
+}
+
+.login-form-container {
+    max-width: 450px;
+}
+
+.welcome-heading h2 {
+    font-size: 35px;
+}
+
+.welcome-heading p {
+    font-size: 15px;
+}
+
+form {
+    margin-top: 28px;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.input-wrapper input {
+    height: 56px;
+    font-size: 15px;
+}
+
+.login-button {
+    height: 59px;
+    font-size: 19px;
+}
+
+.login-footer {
+    margin-top: 35px;
+}
+
+/* RESPONSIVE LAPTOP KECIL */
+
+@media (max-width: 900px) {
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-container {
+        min-height: 560px;
+    }
+
+    .login-left {
+        padding: 30px 20px;
+    }
+
+    .login-right {
+        padding: 35px 25px;
+    }
+
+    .login-logo {
+        width: 120px;
+        height: 120px;
+    }
+
+    .login-left h1 {
+        font-size: 30px;
+    }
+
+    .welcome-heading h2 {
+        font-size: 29px;
+    }
+}
+.feature-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #54c9ff;
+}
+
+.feature-icon svg {
+    width: 42px;
+    height: 42px;
+    display: block;
+}

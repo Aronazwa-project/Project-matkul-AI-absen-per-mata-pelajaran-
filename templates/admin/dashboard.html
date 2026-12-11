@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Admin - Absensi AI SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div class="dashboard-heading">
+                <h1>Dashboard</h1>
+                <p>Selamat datang di Sistem Absensi AI SMA X</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">
+                    {{ current_user.nama[:1] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- BANNER SAPAAN -->
+        <section class="welcome-card">
+            <div class="welcome-content">
+                <span class="welcome-label">ADMINISTRATOR SMA X</span>
+
+                <h2>
+                    Halo, {{ current_user.nama }}!
+                    <span>👋</span>
+                </h2>
+
+                <p>
+                    Selamat bekerja. Kelola data sekolah dengan mudah di sini.
+                </p>
+            </div>
+
+            <div class="welcome-icon">
+                <i data-lucide="hand"></i>
+            </div>
+        </section>
+
+        <!-- RINGKASAN DATA -->
+        <section class="section">
+
+            <h2>Ringkasan Data</h2>
+
+            <div class="stats-grid">
+
+                <!-- TOTAL SISWA -->
+                <div class="stat-card stat-student">
+                    <div class="stat-icon blue">
+                        <i data-lucide="users"></i>
+                    </div>
+
+                    <div class="stat-information">
+                        <p>Total Siswa</p>
+                        <h3>{{ jumlah_siswa }}</h3>
+                        <small>Seluruh siswa terdaftar</small>
+                    </div>
+                </div>
+
+                <!-- TOTAL GURU -->
+                <div class="stat-card stat-teacher">
+                    <div class="stat-icon purple">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <div class="stat-information">
+                        <p>Total Guru</p>
+                        <h3>{{ jumlah_guru }}</h3>
+                        <small>Guru terdaftar</small>
+                    </div>
+                </div>
+
+                <!-- TOTAL KELAS -->
+                <div class="stat-card stat-class">
+                    <div class="stat-icon orange">
+                        <i data-lucide="school"></i>
+                    </div>
+
+                    <div class="stat-information">
+                        <p>Total Kelas</p>
+                        <h3>{{ jumlah_kelas }}</h3>
+                        <small>Kelas aktif</small>
+                    </div>
+                </div>
+
+                <!-- TOTAL JADWAL -->
+                <div class="stat-card stat-schedule">
+                    <div class="stat-icon green">
+                        <i data-lucide="calendar-days"></i>
+                    </div>
+
+                    <div class="stat-information">
+                        <p>Jadwal Pelajaran</p>
+                        <h3>{{ jumlah_jadwal }}</h3>
+                        <small>Jadwal yang terdaftar</small>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PENGELOLAAN SISTEM -->
+        <section class="section">
+
+            <h2>Pengelolaan Sistem</h2>
+
+            <div class="management-grid">
+
+                <a href="{{ url_for('admin_siswa') }}"
+                   class="management-card management-student">
+
+                    <span class="card-icon">
+                        <i data-lucide="users"></i>
+                    </span>
+
+                    <div>
+                        <h3>Data Siswa</h3>
+                        <p>Kelola informasi dan data siswa.</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="card-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_guru') }}"
+                   class="management-card management-teacher">
+
+                    <span class="card-icon">
+                        <i data-lucide="user-round"></i>
+                    </span>
+
+                    <div>
+                        <h3>Data Guru</h3>
+                        <p>Kelola akun dan informasi guru.</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="card-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_kelas') }}"
+                   class="management-card management-class">
+
+                    <span class="card-icon">
+                        <i data-lucide="school"></i>
+                    </span>
+
+                    <div>
+                        <h3>Data Kelas</h3>
+                        <p>Atur kelas dan daftar siswa.</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="card-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_jadwal') }}"
+                   class="management-card management-schedule">
+
+                    <span class="card-icon">
+                        <i data-lucide="calendar-days"></i>
+                    </span>
+
+                    <div>
+                        <h3>Jadwal Pelajaran</h3>
+                        <p>Atur jadwal pelajaran sekolah.</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="card-arrow"></i>
+                </a>
+
+                <a href="{{ url_for('admin_laporan') }}"
+                   class="management-card management-report">
+
+                    <span class="card-icon">
+                        <i data-lucide="chart-column"></i>
+                    </span>
+
+                    <div>
+                        <h3>Laporan Absensi</h3>
+                        <p>Lihat rekap kehadiran siswa.</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="card-arrow"></i>
+                </a>
+
+            </div>
+        </section>
+
+        <footer>
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <h2>ABSENSI AI</h2>
+        <p>SMA X</p>
+    </div>
+
+    <div class="menu-label">MENU UTAMA</div>
+
+    <nav>
+        <a href="/admin/dashboard" class="menu-item {% if request.path == '/admin/dashboard' %}active{% endif %}">
+            <span><i data-lucide="layout-dashboard"></i></span>
+            Dashboard
+        </a>
+
+        <a href="/admin/siswa" class="menu-item {% if request.path == '/admin/siswa' %}active{% endif %}">
+            <span><i data-lucide="users"></i></span>
+            Data Siswa
+        </a>
+
+        <a href="/admin/guru" class="menu-item {% if request.path == '/admin/guru' %}active{% endif %}">
+            <span><i data-lucide="user-round"></i></span>
+            Data Guru
+        </a>
+
+        <a href="/admin/kelas" class="menu-item {% if request.path == '/admin/kelas' %}active{% endif %}">
+            <span><i data-lucide="school"></i></span>
+            Data Kelas
+        </a>
+
+        <a href="/admin/jadwal" class="menu-item {% if request.path == '/admin/jadwal' %}active{% endif %}">
+            <span><i data-lucide="calendar-days"></i></span>
+            Jadwal Pelajaran
+        </a>
+
+        <a href="/admin/laporan" class="menu-item {% if request.path == '/admin/laporan' %}active{% endif %}">
+            <span><i data-lucide="chart-column"></i></span>
+            Laporan Absensi
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('auth.logout') }}" class="logout">
+            <span><i data-lucide="log-out"></i></span>
+            Keluar
+        </a>
+    </div>
+
+</aside>

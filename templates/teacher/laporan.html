@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Absensi Guru - SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .report-heading {
+            margin-bottom: 22px;
+        }
+
+        .report-heading h2 {
+            color: #344054;
+            font-size: 22px;
+        }
+
+        .report-heading p {
+            color: #8492a0;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .filter-box {
+            background: white;
+            border: 1px solid #e7edf3;
+            border-radius: 13px;
+            padding: 18px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-box label {
+            display: block;
+            color: #475467;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .filter-box input {
+            padding: 11px 13px;
+            border: 1px solid #dce4ec;
+            border-radius: 8px;
+            color: #344054;
+            font-family: inherit;
+        }
+
+        .btn-filter {
+            padding: 11px 18px;
+            background: #65a9e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-filter:hover {
+            background: #438fd5;
+        }
+
+        .btn-reset {
+            padding: 11px 18px;
+            background: #eef3f8;
+            color: #475467;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e7edf3;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 3px 12px rgba(30,55,80,.04);
+        }
+
+        .summary-card p {
+            color: #8492a0;
+            font-size: 12px;
+        }
+
+        .summary-card h3 {
+            color: #344054;
+            font-size: 25px;
+            margin-top: 9px;
+        }
+
+        .summary-card.hadir h3 {
+            color: #26976b;
+        }
+
+        .summary-card.belum h3 {
+            color: #d69a35;
+        }
+
+        .summary-card.tidak h3 {
+            color: #df6666;
+        }
+
+        .report-box {
+            background: white;
+            border: 1px solid #e7edf3;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(30,55,80,.04);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            background: #f5f8fb;
+            color: #687789;
+            font-size: 12px;
+            padding: 14px 12px;
+            text-align: left;
+        }
+
+        .report-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f3;
+            color: #475467;
+            font-size: 12px;
+        }
+
+        .subject-name {
+            font-weight: 700;
+            color: #344054 !important;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status.selesai {
+            background: #e8f6ed;
+            color: #369768;
+        }
+
+        .status.berlangsung {
+            background: #fff3e4;
+            color: #c9852e;
+        }
+
+        .status.lainnya {
+            background: #e8f4fc;
+            color: #2879aa;
+        }
+
+        .percentage {
+            font-weight: 700;
+            color: #369768;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            color: #8995a3;
+        }
+
+        .empty-state i {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .date-text {
+            white-space: nowrap;
+        }
+
+        .section-title {
+            color: #344054;
+            margin-bottom: 8px;
+            font-size: 17px;
+        }
+
+        .section-subtitle {
+            color: #8492a0;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .report-box {
+                padding: 15px;
+            }
+        }
+
+        @media(max-width: 450px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 1px solid #80baff;
+    border-radius: 8px;
+    background: #edf6ff;
+    color: #0878e8;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.detail-button:hover {
+    background: #0878e8;
+    color: white;
+}
+
+/* Titik penanda aktivitas kalender */
+.flatpickr-day.has-activity {
+    position: relative;
+}
+
+.flatpickr-day.has-activity::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #1688ed;
+    border-radius: 50%;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.flatpickr-day.has-activity.selected::after {
+    background: white;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ABSENSI AI</h2>
+            <p>SMA X</p>
+        </div>
+
+        <nav>
+            <p style="padding:15px 20px;color:#8a9aaa;">
+                MENU GURU
+            </p>
+
+            <a href="/guru/dashboard" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+
+            <a href="/guru/jadwal" class="menu-item">
+                <i data-lucide="calendar-days"></i>
+                Jadwal Mengajar
+            </a>
+
+            <a href="/guru/absensi" class="menu-item">
+                <i data-lucide="scan-face"></i>
+                Absensi Siswa
+            </a>
+
+            <a href="/guru/laporan" class="menu-item active">
+                <i data-lucide="chart-column"></i>
+                Laporan Absensi
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('auth.logout') }}" class="logout">
+                <i data-lucide="log-out"></i>
+                Keluar
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Laporan Absensi</h1>
+                <p>Rekap kehadiran siswa dari sesi mengajar Anda</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">G</div>
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Guru</small>
+                </div>
+            </div>
+
+        </header>
+
+        <div class="report-heading">
+            <h2>Riwayat Laporan Absensi</h2>
+            <p>Pantau kehadiran siswa berdasarkan tanggal mengajar.</p>
+        </div>
+
+        <!-- FILTER TANGGAL -->
+        <form method="GET"
+              action="{{ url_for('guru_laporan') }}"
+              class="filter-box">
+
+            <div>
+                <label for="tanggal">Pilih Tanggal Laporan</label>
+
+                <input
+                    type="date"
+                    id="tanggal"
+                    name="tanggal"
+                    value="{{ tanggal_aktif.isoformat() }}"
+                    data-aktivitas='{{ tanggal_ada_aktivitas | tojson }}'
+                    placeholder="Pilih tanggal"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-filter">
+                <i data-lucide="filter"
+                   style="width:14px;height:14px;vertical-align:middle;">
+                </i>
+                Tampilkan
+            </button>
+
+            <a href="{{ url_for('guru_laporan') }}"
+               class="btn-reset">
+                Reset
+            </a>
+
+        </form>
+
+        <!-- RINGKASAN -->
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <p>Total Sesi Pelajaran</p>
+                <h3>{{ total_sesi }}</h3>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Siswa</p>
+                <h3>{{ total_siswa }}</h3>
+            </div>
+
+            <div class="summary-card hadir">
+                <p>Hadir Lengkap</p>
+                <h3>{{ total_hadir }}</h3>
+            </div>
+
+            <div class="summary-card belum">
+                <p>Belum Lengkap</p>
+                <h3>{{ total_belum_lengkap }}</h3>
+            </div>
+
+            <div class="summary-card tidak">
+                <p>Tidak Hadir</p>
+                <h3>{{ total_tidak_hadir }}</h3>
+            </div>
+
+        </section>
+
+        <!-- TABEL LAPORAN -->
+        <section class="report-box">
+
+            <h3 class="section-title">
+                Riwayat Sesi Mengajar
+            </h3>
+
+            <p class="section-subtitle">
+                Laporan tanggal
+                {{ tanggal_aktif.strftime('%d-%m-%Y') }}
+            </p>
+
+            <div class="table-wrap">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Mata Pelajaran</th>
+                            <th>Kelas</th>
+                            <th>Jam Pelajaran</th>
+                            <th>Jumlah Siswa</th>
+                            <th>Hadir</th>
+                            <th>Belum Lengkap</th>
+                            <th>Tidak Hadir</th>
+                            <th>Persentase</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in riwayat_sesi %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td class="subject-name">
+                                {{ item.mata_pelajaran }}
+                            </td>
+
+                            <td>
+                                {{ item.nama_kelas }}
+                            </td>
+
+                            <td class="date-text">
+                                {{ item.jam_mulai|string|truncate(5, True, '') }}
+                                -
+                                {{ item.jam_selesai|string|truncate(5, True, '') }}
+                            </td>
+
+                            <td>
+                                {{ item.jumlah_siswa }}
+                            </td>
+
+                            <td style="color:#26976b;font-weight:700;">
+                                {{ item.hadir }}
+                            </td>
+
+                            <td style="color:#d69a35;font-weight:700;">
+                                {{ item.belum_lengkap }}
+                            </td>
+
+                            <td style="color:#df6666;font-weight:700;">
+                                {{ item.tidak_hadir }}
+                            </td>
+
+                            <td class="percentage">
+                                {{ item.persentase }}%
+                            </td>
+
+                            <td>
+                                {% if item.status_tampilan == 'Selesai' %}
+                                    <span class="status selesai">
+                                        Selesai
+                                    </span>
+                                {% elif item.status_tampilan == 'Berlangsung' %}
+                                    <span class="status berlangsung">
+                                        Berlangsung
+                                    </span>
+                                {% else %}
+                                    <span class="status lainnya">
+                                        {{ item.status_tampilan }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+    <a href="{{ url_for(
+        'guru_detail_laporan',
+        sesi_id=item.sesi.id
+    ) }}" class="detail-button">
+        <i data-lucide="eye"></i>
+        Detail
+    </a>
+</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="11">
+
+                                <div class="empty-state">
+                                    <i data-lucide="calendar-x"></i>
+
+                                    <strong>Belum Ada Laporan</strong>
+
+                                    <p>
+                                        Tidak ditemukan sesi mengajar
+                                        pada tanggal ini.
+                                    </p>
+                                </div>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer style="margin-top:30px;">
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    const tanggalAktivitas = JSON.parse(
+    document.getElementById("tanggal").dataset.aktivitas
+);
+
+    flatpickr("#tanggal", {
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "d F Y",
+        defaultDate: "{{ tanggal_aktif.isoformat() }}",
+
+        onDayCreate: function(dObj, dStr, fp, dayElem) {
+            const tanggal = fp.formatDate(
+                dayElem.dateObj,
+                "Y-m-d"
+            );
+
+            if (tanggalAktivitas.includes(tanggal)) {
+                dayElem.classList.add("has-activity");
+            }
+        }
+    });
+
+    lucide.createIcons();
+</script>
+
+
+</body>
+</html>

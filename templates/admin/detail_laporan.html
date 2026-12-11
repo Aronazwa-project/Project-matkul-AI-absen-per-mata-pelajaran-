@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Absensi - SMA X</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .report-content {
+            padding-bottom: 35px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #3985b4;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .detail-heading {
+            margin-bottom: 24px;
+        }
+
+        .detail-heading h2 {
+            color: #344054;
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .detail-heading p {
+            color: #8492a0;
+            font-size: 13px;
+        }
+
+        .report-box {
+            background: white;
+            border: 1px solid #e7edf3;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(30,55,80,.04);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .info-card {
+            background: #f5f9fc;
+            padding: 17px;
+            border-radius: 10px;
+        }
+
+        .info-card small {
+            color: #8492a0;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .info-card strong {
+            color: #344054;
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            background: #f5f8fb;
+            color: #687789;
+            font-size: 12px;
+            text-align: left;
+            padding: 14px 12px;
+        }
+
+        .report-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f3;
+            color: #475467;
+            font-size: 12px;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #344054;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .hadir {
+            background: #e8f6ed;
+            color: #369768;
+        }
+
+        .belum {
+            background: #fff3e4;
+            color: #c9852e;
+        }
+
+        .tidak {
+            background: #fdeeee;
+            color: #d15b5b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            color: #8995a3;
+        }
+
+        @media(max-width: 650px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-box {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include 'admin/_sidebar.html' %}
+
+    <main class="main-content report-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Detail Absensi</h1>
+                <p>Rincian kehadiran siswa per mata pelajaran</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>{{ current_user.nama }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <a href="{{ url_for('admin_laporan') }}"
+           class="back-link">
+            <i data-lucide="arrow-left"></i>
+            Kembali ke Laporan
+        </a>
+
+        <section class="detail-heading">
+            <h2>{{ sesi.mata_pelajaran or 'Mata Pelajaran' }}</h2>
+            <p>Detail data absensi siswa</p>
+        </section>
+
+        <section class="report-box">
+
+            <div class="info-grid">
+
+                <div class="info-card">
+                    <small>Kelas</small>
+                    <strong>{{ sesi.nama_kelas or '-' }}</strong>
+                </div>
+
+                <div class="info-card">
+                    <small>Guru</small>
+                    <strong>{{ sesi.nama_guru or '-' }}</strong>
+                </div>
+
+                <div class="info-card">
+                    <small>Tanggal</small>
+                    <strong>{{ sesi.tanggal|string }}</strong>
+                </div>
+
+            </div>
+
+            <h3 style="color:#344054; margin-bottom:18px;">
+                Daftar Kehadiran Siswa
+            </h3>
+
+            <div class="table-wrap">
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>NIS</th>
+                            <th>Nama Siswa</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for absensi in daftar_absensi %}
+
+                        {% set siswa = siswa_by_id.get(absensi.siswa_id) %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                {{ siswa.nis if siswa else '-' }}
+                            </td>
+
+                            <td class="student-name">
+                                {{ siswa.nama if siswa else 'Siswa tidak ditemukan' }}
+                            </td>
+
+                            <td>
+                                {% if absensi.waktu_masuk %}
+                                    {{ absensi.waktu_masuk|string }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if absensi.waktu_keluar %}
+                                    {{ absensi.waktu_keluar|string }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if absensi.waktu_masuk and absensi.waktu_keluar %}
+                                    <span class="status hadir">Hadir</span>
+
+                                {% elif absensi.waktu_masuk %}
+                                    <span class="status belum">Belum Lengkap</span>
+
+                                {% else %}
+                                    <span class="status tidak">Tidak Hadir</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <i data-lucide="calendar-x"></i>
+                                    <p>Belum ada data absensi untuk sesi ini.</p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            Sistem Absensi AI SMA X © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
