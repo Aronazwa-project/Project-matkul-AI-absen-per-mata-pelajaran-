@@ -2,6 +2,8 @@ Login Admin :
 username : nazwa, 
 password : wawa1313
 
+## pembuatan cnn500 file collab nya di drive 
+
 ## Instalasi dan Menjalankan Aplikasi
 
 1. Clone repository:
